@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Atomic Moves, Agentic Hands — Jian Zhou</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root{
+      --bg:#fdfdfb;--ink:#1b1d21;--muted:#6b7280;--faint:#9aa1ab;
+      --line:#e6e7e3;--line-soft:#eeefea;--accent:#2f6f5e;--accent-soft:#eef4f1;
+      --code-bg:#f3f4f0;--warn:#a2543a;--warn-soft:#f6ece7;
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+      font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    .container{max-width:920px;margin:0 auto;padding:0 26px}
+
+    .tabs{display:flex;gap:26px;padding:30px 0 0;font-size:14px}
+    .tabs__link{color:var(--muted);text-decoration:none;letter-spacing:.01em;
+      padding-bottom:3px;border-bottom:1.5px solid transparent;transition:color .15s}
+    .tabs__link:hover{color:var(--ink)}
+    .tabs__link.is-active{color:var(--ink);border-bottom-color:var(--accent)}
+
+    .post-page__header{padding:48px 0 6px}
+    .post-page__date{margin:0 0 12px;font-family:'JetBrains Mono',monospace;font-size:13px;
+      letter-spacing:.06em;color:var(--faint)}
+    .post-page__title{margin:0;font-size:clamp(28px,4.6vw,40px);font-weight:700;
+      letter-spacing:-.022em;line-height:1.14}
+    .readtime{margin:12px 0 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint)}
+    .readtime a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cfe0d9}
+
+    /* version label */
+    .ver{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;font-family:'JetBrains Mono',monospace;
+      font-size:12px;letter-spacing:.04em;color:#2c3a35}
+    .ver b{background:var(--accent);color:#fff;font-weight:500;border-radius:20px;padding:2px 10px}
+    .ver span{background:var(--accent-soft);border:1px solid #cfe0d9;border-radius:20px;padding:1px 10px}
+
+    .prose{padding:12px 0 8px}
+    .prose p{margin:0 0 1.2em}
+    .prose strong{font-weight:600;color:#15171a}
+    .prose a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cfe0d9}
+    .prose a:hover{border-bottom-color:var(--accent)}
+
+    .lede{font-size:19px;line-height:1.58;color:#34383d;margin:18px 0 0}
+    .lede em{color:#1d2b26;font-style:normal;font-weight:600}
+
+    .prose h2{font-size:clamp(22px,3.2vw,28px);font-weight:700;letter-spacing:-.015em;line-height:1.2;
+      margin:2em 0 .25em;padding-top:1.3em;border-top:1px solid var(--line)}
+    .prose h2 + p{color:#41454b;margin-bottom:0}
+
+    .cap{font-size:14px;line-height:1.5;color:#6b7078;text-align:center;max-width:640px;margin:.1em auto 1.5em}
+    .prose p.cap{margin:.6em auto 1.4em}
+
+    /* "what comes next" strip */
+    .versions{display:flex;flex-wrap:wrap;gap:10px;margin:1.6em 0 0;padding:12px 14px;border:1px solid var(--line);
+      border-radius:10px;background:#fff;font-size:14px;line-height:1.5;color:var(--muted)}
+    .versions .v{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0}
+    .versions .v i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;border-radius:20px;padding:1px 9px;white-space:nowrap}
+    .versions .v.now i{background:var(--accent);color:#fff}
+    .versions .v.next i{border:1px dashed var(--faint);color:var(--muted)}
+    .versions .v.now{color:var(--ink)}
+
+    /* videos */
+    .vid{display:block;width:100%;margin:1.3em 0 0;border-radius:10px;border:1px solid var(--line);background:#eceee9}
+    .vid.narrow{max-width:520px;margin-left:auto;margin-right:auto}
+    .vgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:1.3em 0 0}
+    .vgrid figure{margin:0;min-width:0}
+    .vgrid video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eceee9;display:block}
+    .vgrid figcaption{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);text-align:center;margin-top:3px}
+    @media(max-width:760px){.vgrid{grid-template-columns:repeat(4,1fr)}}
+    @media(max-width:480px){.vgrid{grid-template-columns:repeat(3,1fr)}}
+
+    /* links into the interactive demos on the project page */
+    .demos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1.3em 0 .6em}
+    .prose a.demo{display:block;border:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:10px;
+      background:#fff;overflow:hidden;color:var(--ink);transition:border-color .15s,transform .15s}
+    .prose a.demo:hover{border-color:var(--accent);transform:translateY(-1px)}
+    .demo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eceee9;border-bottom:1px solid var(--line-soft)}
+    .demo span{display:block;padding:9px 12px 11px;font-size:14.5px;font-weight:600}
+    @media(max-width:640px){.demos{grid-template-columns:1fr}.demo img{aspect-ratio:2/1}}
+
+    /* the one diagram */
+    svg.fig{width:100%;height:auto;max-width:800px;display:block;margin:1.3em auto .5em}
+    .fig text{font-family:'Inter',system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+    .fig .t{font-weight:600}
+    .fig .dim{fill:var(--muted);font-size:11.5px}
+    .fig .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;fill:#4b5058}
+    .fig .box{fill:#ffffff;stroke:#c9cbc4;stroke-width:1.2}
+    .fig .accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+    .fig .at{fill:var(--accent);font-weight:600}
+    .fig .ghostA{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:5 4}
+    .fig .edge{stroke:#8b9096;stroke-width:1.4;fill:none;marker-end:url(#bl-m)}
+    .fig .edgeA{stroke:var(--accent);stroke-width:1.6;fill:none;marker-end:url(#bl-a)}
+    .fig .edgeAd{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:6 5;marker-end:url(#bl-a)}
+    .figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .m-only{display:none}
+    @media(max-width:600px){.figscroll svg.fig{min-width:600px}.m-only{display:inline}}
+
+    details.fold{margin:2em 0 1.4em;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
+    details.fold summary{cursor:pointer;padding:10px 16px;font-size:13px;color:var(--muted);
+      font-weight:500;user-select:none;list-style-position:inside}
+    details.fold summary:hover{color:var(--ink)}
+    details.fold[open] summary{border-bottom:1px solid var(--line-soft)}
+    .refs{margin-top:10px;padding:4px 18px 2px}
+    .refs__item{position:relative;padding-left:2.9em;margin:0 0 .6em;font-size:13.5px;line-height:1.55;color:#41454b}
+    .refs__n{position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--faint)}
+    .refs__item em{font-style:italic;color:#5c6066}
+    .refs a{color:var(--accent);border-bottom:1px solid #cfe0d9}
+
+    .footer{margin-top:44px;padding:24px 0 60px;border-top:1px solid var(--line);
+      font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+    .post-comments{margin-top:36px}
+
+    @media(max-width:600px){ body{font-size:16px} .container{padding:0 16px} .lede{font-size:17.5px} }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <nav class="tabs">
+      <a class="tabs__link" href="/">Home</a>
+      <a class="tabs__link is-active" href="/#blog">Blog</a>
+    </nav>
+
+    <article class="post-page">
+      <header class="post-page__header">
+        <p class="post-page__date">2026-10-31</p>
+        <p class="ver"><b>v1</b><span>3×3</span></p>
+        <h1 class="post-page__title">Atomic Moves, Agentic Hands</h1>
+        <p class="readtime">Xunyi Zhao &amp; Jian Zhou · written by Xunyi Zhao · ~2 min read · <a href="https://billzhao1030.github.io/ShadowRubik/">project page</a></p>
+        <p class="readtime">Reposted from <a href="https://billzhao1030.github.io/blog/atomic-skills-and-an-agent/">Xunyi Zhao's blog</a>.</p>
+      </header>
+
+      <div class="prose">
+
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <marker id="bl-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9096"/></marker>
+          <marker id="bl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/></marker>
+        </defs></svg>
+
+        <img class="vid" style="margin:0 0 1.2em" src="https://billzhao1030.github.io/ShadowRubik/assets/hero_v1.jpg" alt="Two Shadow hands on UR10e arms holding a 3×3 cube: the whole robot, the hands up close, and what the robot sees">
+
+        <p class="lede">
+          Two robot hands pick up a scrambled Rubik's cube and solve it — <em>the way a person does</em>.
+          No end-to-end policy, no 20-move optimal solver: learned atomic moves that always come home to the same grip,
+          and an agent that plans with CFOP. Nine random scrambles, nine solves.
+        </p>
+
+        <video class="vid" src="https://billzhao1030.github.io/ShadowRubik/assets/grid9.mp4?v=4" poster="https://billzhao1030.github.io/ShadowRubik/assets/grid9.jpg?v=4" autoplay controls muted loop playsinline></video>
+        <p class="cap">Nine random scrambles, each solved by Opus from the pattern and an algorithm library, and done by the hands, whole-cube rotations included. Two Shadow hands on UR10e arms, in simulation; turns at about 2×, the way back to the grip at about 4–5×.</p>
+
+        <div class="versions">
+          <div class="v now"><i>v1 · now</i>The 3×3 cube, solved end to end.</div>
+          <div class="v next"><i>next</i>Later versions take it further — bigger cubes are the goal.</div>
+        </div>
+
+        <h2>One grip to come home to</h2>
+        <p>Every move starts here and ends here. That is what lets moves chain.</p>
+        <video class="vid narrow" src="https://billzhao1030.github.io/ShadowRubik/assets/demo_grip.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/demo_grip.jpg" controls muted loop playsinline preload="metadata"></video>
+
+        <h2>Atomic moves, learned with RL</h2>
+        <p>Turn the layer, then return to the grip. Every face, both directions.</p>
+        <div class="vgrid">
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_R.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_R.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>R</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_Rp.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_Rp.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>R'</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_U.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_U.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>U</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_Up.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_Up.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>U'</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_L.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_L.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>L</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_Lp.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_Lp.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>L'</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_D.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_D.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>D</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_Dp.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_Dp.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>D'</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_F.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_F.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>F</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_Fp.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_Fp.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>F'</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_B.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_B.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>B</figcaption></figure>
+          <figure><video src="https://billzhao1030.github.io/ShadowRubik/assets/m_Bp.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/m_Bp.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>B'</figcaption></figure>
+        </div>
+
+        <h2>Chain them</h2>
+        <p>Because every move comes home, any sequence just plays one move after another.</p>
+        <video class="vid" src="https://billzhao1030.github.io/ShadowRubik/assets/demo_chain_RU.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/demo_chain_RU.jpg" controls muted loop playsinline preload="metadata"></video>
+        <p class="cap"><strong>R U R' U'</strong> and back. Left: first person; right: wide view.</p>
+        <video class="vid" src="https://billzhao1030.github.io/ShadowRubik/assets/demo_chain_L.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/demo_chain_L.jpg" controls muted loop playsinline preload="metadata"></video>
+        <p class="cap"><strong>L U L' R</strong>: the left hand takes over for L.</p>
+
+        <h2>Solve it</h2>
+        <p>Cross, F2L, OLL, PLL — the agent plans, the hands execute.</p>
+        <video class="vid" src="https://billzhao1030.github.io/ShadowRubik/assets/demo_game.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/demo_game.jpg" controls muted loop playsinline preload="metadata"></video>
+        <p class="cap">One random scramble, start to finish.</p>
+
+        <h2>Or let a language model solve it</h2>
+        <p>Swap the planner for a language model. No optimal solver: like a speedcuber, it recognises the case at each CFOP stage — which F2L pair and where its pieces are, which OLL, which PLL — looks the algorithm up in a library, rotates the cube or turns U when that helps, and plays it. One answer per stage, and under five minutes of thinking for a whole solve on average (4.5 min; it took 14.6 when it worked every algorithm out in its head). Recognition is the model's own; the library only remembers algorithms. The hands don't notice.</p>
+        <video class="vid" src="https://billzhao1030.github.io/ShadowRubik/assets/demo_llm.mp4?v=4" poster="https://billzhao1030.github.io/ShadowRubik/assets/demo_llm.jpg?v=4" controls muted loop playsinline preload="metadata"></video>
+        <p class="cap">Game 1: the hands executing the model's solution — case recognised, algorithm looked up — its thought for each stage on top; the corner says the playback speed.</p>
+
+        <h2>Play with it</h2>
+        <p>Three interactive demos on the project page.</p>
+        <div class="demos">
+          <a class="demo" href="https://billzhao1030.github.io/ShadowRubik/#replay"><img src="https://billzhao1030.github.io/ShadowRubik/assets/thumb_replay.jpg" alt="3D replay of a recorded solve: both hands and the cube in the browser" loading="lazy"><span>3D replay →</span></a>
+          <a class="demo" href="https://billzhao1030.github.io/ShadowRubik/#games"><img src="https://billzhao1030.github.io/ShadowRubik/assets/thumb_games.jpg" alt="Cards for the nine random solves, each pairing the recording with a 3D cube" loading="lazy"><span>Nine solves, step by step →</span></a>
+          <a class="demo" href="https://billzhao1030.github.io/ShadowRubik/#cot"><img src="https://billzhao1030.github.io/ShadowRubik/assets/thumb_agent.jpg" alt="Agent replay: the cube on the left, the model's think-aloud on the right" loading="lazy"><span>Watch the model think →</span></a>
+        </div>
+
+        <h2>How it works, in one picture</h2>
+        <div class="figscroll"><svg class="fig" viewBox="0 0 780 300" role="img" aria-label="Pipeline. The cube state goes to an agent (CFOP planner or a language model) which emits a sequence of atomic moves. An executor runs each move from a library of atomic moves, each ending in the standard grip, on two Shadow hands on UR10e arms in simulation. After each CFOP stage the real state goes back to the agent.">
+          <text x="30" y="58" class="dim">cube state</text>
+          <path class="edge" d="M100,54 H138"/>
+          <rect x="138" y="26" width="168" height="58" rx="9" class="accent"/>
+          <text x="222" y="50" text-anchor="middle" class="at">agent</text>
+          <text x="222" y="68" text-anchor="middle" class="dim">CFOP planner · or an LLM</text>
+          <path class="edgeA" d="M306,55 H350"/>
+          <text x="328" y="44" text-anchor="middle" class="dim">moves</text>
+          <rect x="350" y="26" width="170" height="58" rx="9" class="box"/>
+          <text x="435" y="50" text-anchor="middle" class="t">executor</text>
+          <text x="435" y="68" text-anchor="middle" class="dim">one move at a time</text>
+          <path class="edge" d="M520,55 H564"/>
+          <rect x="564" y="26" width="186" height="58" rx="9" class="box"/>
+          <text x="657" y="50" text-anchor="middle" class="t">two Shadow hands</text>
+          <text x="657" y="68" text-anchor="middle" class="dim">on UR10e arms · sim</text>
+          <rect x="300" y="128" width="270" height="92" rx="10" class="ghostA"/>
+          <text x="435" y="150" text-anchor="middle" class="at">atomic move library</text>
+          <text x="435" y="171" text-anchor="middle" class="mono">R R' U U' L L' D D' F F' B B' · x y z</text>
+          <text x="435" y="191" text-anchor="middle" class="dim">reference trajectory + RL residual</text>
+          <text x="435" y="208" text-anchor="middle" class="dim">every move ends in the standard grip</text>
+          <path class="edgeAd" d="M435,128 V84"/>
+          <path class="edge" d="M657,84 V250 H222 V84"/>
+          <text x="440" y="270" text-anchor="middle" class="dim">after each CFOP stage, the real state goes back to the agent</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>The agent never sees a finger; the skills never see the plan. The standard grip is the interface between them.</p>
+
+        <h2>Next up</h2>
+        <p>Whole-cube rotations are in: x, x', y, y', z and z' each end in the standard grip, and the agent uses them in the solves above. Bigger cubes are next.</p>
+        <video class="vid" src="https://billzhao1030.github.io/ShadowRubik/assets/demo_xp.mp4" poster="https://billzhao1030.github.io/ShadowRubik/assets/demo_xp.jpg" controls muted loop playsinline preload="metadata"></video>
+        <p class="cap"><strong>x'</strong>: the whole cube turns over in hand, and both hands land back in the grip.</p>
+        <img class="vid" src="https://billzhao1030.github.io/ShadowRubik/assets/next_nxn.jpg" alt="The same hands holding a 7×7 cube, and first-person views of 4×4, 5×5, 6×6 and 7×7 cubes in the standard grip" loading="lazy">
+        <p class="cap"><strong>Next: 4×4 to 7×7.</strong> The same hands already hold the bigger cubes in the standard grip.</p>
+
+        <details class="fold"><summary>References</summary>
+        <div class="refs">
+          <p class="refs__item"><span class="refs__n">[1]</span> OpenAI, I. Akkaya et al., "Solving Rubik's Cube with a Robot Hand," 2019. arXiv:<a href="https://arxiv.org/abs/1910.07113">1910.07113</a>.</p>
+          <p class="refs__item"><span class="refs__n">[2]</span> Amiet et al., quadruped solving a giant Rubik's cube with whole-body skills, 2026. arXiv:<a href="https://arxiv.org/abs/2610.24610">2610.24610</a>.</p>
+          <p class="refs__item"><span class="refs__n">[3]</span> J. Fridrich, the CFOP method.</p>
+          <p class="refs__item"><span class="refs__n">[4]</span> The Yau method for big cubes (reduction to a 3×3).</p>
+        </div>
+        </details>
+
+        <p style="margin-top:1.6em">
+          <a href="/#blog">&larr; Back to blog</a> &nbsp;·&nbsp; <a href="https://billzhao1030.github.io/ShadowRubik/">Project page</a>
+        </p>
+      </div>
+
+      <section class="post-comments">
+        <script src="https://giscus.app/client.js"
+                data-repo="jianzhou0420/jianzhou0420.github.io"
+                data-repo-id="R_kgDOKGTs0g"
+                data-category="Comments"
+                data-category-id="DIC_kwDOKGTs0s4DBBIZ"
+                data-mapping="pathname"
+                data-strict="0"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="bottom"
+                data-theme="light"
+                data-lang="en"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async>
+        </script>
+      </section>
+    </article>
+
+    <footer class="footer">&copy; Xunyi Zhao &amp; Jian Zhou</footer>
+  </main>
+<script>
+/* Looping clips: fetch each short clip once into memory (no re-fetch on every loop) and only play the ones on screen,
+   so a dozen loops never hold the browser's connections while a long video is playing. */
+(() => {
+  const clips = [...document.querySelectorAll("video[autoplay]")];
+  const vis = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.play().catch(() => {}); } else { e.target.pause(); }
+  }), { rootMargin: "200px" });
+  clips.forEach(v => {
+    const src = v.getAttribute("src");
+    v.removeAttribute("autoplay"); v.pause(); v.preload = "none";
+    if (!src) return;
+    fetch(src).then(r => r.ok ? r.blob() : null).then(b => {
+      if (b && b.size < 4e6) { v.src = URL.createObjectURL(b); }
+      vis.observe(v);
+    }).catch(() => vis.observe(v));
+  });
+  /* while a video with controls is playing, the looping clips wait */
+  document.querySelectorAll("video[controls]").forEach(v => { if (clips.includes(v)) return;
+    v.addEventListener("play", () => clips.forEach(c => { if (c !== v) c.pause(); }));
+  });
+})();
+</script>
+</body>
+</html>
