@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Embodied Agent Post-Training: A Progress Report — Jian Zhou</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root{
+      --bg:#fdfdfb;--ink:#1b1d21;--muted:#6b7280;--faint:#9aa1ab;
+      --line:#e6e7e3;--line-soft:#eeefea;--accent:#2f6f5e;--accent-soft:#eef4f1;
+      --code-bg:#f3f4f0;
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);
+      font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      font-size:17px;line-height:1.72;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    .container{max-width:960px;margin:0 auto;padding:0 26px}
+
+    .tabs{display:flex;gap:26px;padding:30px 0 0;font-size:14px}
+    .tabs__link{color:var(--muted);text-decoration:none;letter-spacing:.01em;
+      padding-bottom:3px;border-bottom:1.5px solid transparent;transition:color .15s}
+    .tabs__link:hover{color:var(--ink)}
+    .tabs__link.is-active{color:var(--ink);border-bottom-color:var(--accent)}
+
+    .post-page__header{padding:54px 0 8px}
+    .post-page__date{margin:0 0 14px;font-family:'JetBrains Mono',monospace;font-size:13px;
+      letter-spacing:.06em;color:var(--faint)}
+    .post-page__title{margin:0;font-size:clamp(28px,4.6vw,40px);font-weight:700;
+      letter-spacing:-.022em;line-height:1.16}
+
+    .prose{padding:14px 0 8px}
+    .prose p{margin:0 0 1.35em}
+    .prose strong{font-weight:600;color:#15171a}
+    .prose em{font-style:italic;color:#33363b}
+    .prose a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cfe0d9}
+    .prose a:hover{border-bottom-color:var(--accent)}
+    .prose ul{margin:0 0 1.35em;padding-left:1.4em}
+    .prose li{margin:0 0 .45em}
+
+    .lede{font-size:18.5px;line-height:1.6;color:#34383d;margin:6px 0 0;padding-bottom:6px}
+    .lede em{color:#1d2b26;font-style:normal;font-weight:600}
+
+    .prose h2{font-size:clamp(21px,3vw,26px);font-weight:700;letter-spacing:-.012em;line-height:1.25;
+      margin:1.5em 0 .15em;padding-top:1.4em;border-top:1px solid var(--line)}
+    .prose h2 .sn{color:var(--accent);font-weight:700;margin-right:.55em}
+
+    code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:var(--code-bg);
+      border-radius:4px;padding:.1em .4em;color:#2c2f34;border:1px solid #e8e9e4}
+
+    /* hand-drawn SVG figures — the argument lives here */
+    svg.fig{width:100%;height:auto;max-width:780px;display:block;margin:2em auto}
+    .fig text{font-family:'Inter',system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+    .fig .t{font-weight:600}
+    .fig .dim{fill:var(--muted);font-size:11.5px}
+    .fig .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;fill:#4b5058}
+    .fig .box{fill:#ffffff;stroke:#c9cbc4;stroke-width:1.2}
+    .fig .accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+    .fig .at{fill:var(--accent);font-weight:600}
+    .fig .ghost{fill:none;stroke:#c9cbc4;stroke-width:1.1;stroke-dasharray:5 4}
+    .fig .edge{stroke:#8b9096;stroke-width:1.4;fill:none;marker-end:url(#bl-m)}
+    .fig .edgeA{stroke:var(--accent);stroke-width:1.6;fill:none;marker-end:url(#bl-a)}
+    .fig .edgeAd{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:6 5;marker-end:url(#bl-a)}
+    .fig .tick{stroke:#8b9096;stroke-width:1.2}
+
+    .table-wrap{overflow-x:auto;margin:1.6em 0;-webkit-overflow-scrolling:touch;
+      border:1px solid var(--line);border-radius:8px}
+    table{width:100%;min-width:560px;border-collapse:collapse;font-size:13.5px;line-height:1.55;background:#fff}
+    thead th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.02em;color:var(--muted);
+      background:#fafaf7;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:bottom}
+    tbody td{padding:12px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover{background:#fafaf8}
+    td:first-child{font-weight:600;color:#202327;min-width:135px}
+    td+td{border-left:1px solid var(--line-soft);color:#41454b}
+    table strong{font-weight:600;color:#1d2b26}
+
+    blockquote{margin:2.2em 0;padding:18px 22px;background:var(--accent-soft);border-left:3px solid var(--accent);
+      border-radius:0 6px 6px 0;font-size:16.5px;line-height:1.66;color:#2c3a35}
+    blockquote strong{color:#1d2b26}
+
+    details.fold{margin:1.1em 0 1.8em;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
+    details.fold summary{cursor:pointer;padding:10px 16px;font-size:13.5px;color:var(--muted);
+      font-weight:500;user-select:none;list-style-position:inside}
+    details.fold summary:hover{color:var(--ink)}
+    details.fold[open] summary{border-bottom:1px solid var(--line-soft)}
+    details.fold .fold__body{padding:12px 18px 2px;font-size:15px;line-height:1.66;color:#41454b}
+
+    .refs{margin-top:10px}
+    .refs__item{position:relative;padding-left:2.9em;margin:0 0 .7em;font-size:14px;line-height:1.62;color:#41454b}
+    .refs__n{position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--faint)}
+    .refs__item em{font-style:italic;color:#5c6066}
+    .refs a{color:var(--accent);border-bottom:1px solid #cfe0d9}
+
+    .footer{margin-top:48px;padding:26px 0 60px;border-top:1px solid var(--line);
+      font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+
+    @media(max-width:600px){
+      body{font-size:16px}
+      table{font-size:13px}
+      thead th,tbody td{padding:10px 11px}
+    }
+  
+    .byline{margin:12px 0 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint)}
+    .cap{font-size:14px;line-height:1.5;color:#6b7078;text-align:center;max-width:640px;margin:.1em auto 1.5em}
+    .figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    @media(max-width:600px){.figscroll svg.fig{min-width:600px}}
+    .fig .ghost{fill:none;stroke:#c9cbc4;stroke-width:1.1;stroke-dasharray:5 4}
+    .fig .ghostA{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:5 4}
+    .m-only{display:none}
+    @media(max-width:600px){.m-only{display:inline}}
+    .prose ul.key{margin-top:.6em}
+    .fig .grid{stroke:var(--line);stroke-width:1}
+    .fig .base{stroke:#8b9096;stroke-width:1.2;stroke-dasharray:5 4}
+    .fig .line{fill:none;stroke:var(--accent);stroke-width:1.8}
+    .fig .dot{fill:var(--accent)}
+    .fig .dot:hover{r:5}
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <nav class="tabs">
+      <a class="tabs__link" href="/">Home</a>
+      <a class="tabs__link is-active" href="/#blog">Blog</a>
+    </nav>
+
+    <article class="post-page">
+      <header class="post-page__header">
+        <p class="post-page__date">2026-12-02</p>
+        <h1 class="post-page__title">Embodied Agent Post-Training: A Progress Report</h1>
+        <p class="byline">Jian Zhou</p>
+      </header>
+
+      <div class="prose">
+
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <marker id="bl-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9096"/></marker>
+          <marker id="bl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/></marker>
+        </defs></svg>
+
+        <p class="lede">
+          Can RL make a large vision-language model a better <em>embodied agent</em>, when the model itself is the
+          agent, calling tools turn by turn in a simulator? First answer, on R2R-CE with Qwen3.8-27B:
+        </p>
+        <ul class="key">
+          <li>in-training validation <strong>0.430 → 0.582</strong> over 100 GRPO steps (high 0.605 at step 86);</li>
+          <li>full val_unseen (1,839 episodes) at step 76: <strong>0.591</strong>;</li>
+          <li>built on a training stack of our own, with OTS as the layer that hosts every stateful tool.</li>
+        </ul>
+
+        <h2><span class="sn">1</span>Setup</h2>
+
+        <ul>
+          <li><strong>Task</strong>: R2R-CE in Habitat, follow a route instruction through an unseen house, stop within 3 m of the goal.</li>
+          <li><strong>Agent</strong>: Qwen3.8-27B, thinking on; each turn sees the egocentric view and makes one tool call (move, turn, stop).</li>
+          <li><strong>Limits</strong>: 75 turns, 6,144 tokens a reply, 49,152 tokens an episode.</li>
+          <li><strong>Harness</strong>: MIP's minimal interface, the same as in zero-shot evaluation.</li>
+          <li><strong>Algorithm</strong>: GRPO (DeepSeek-R1 form), clip 0.2, token-mean, no KL; 32 places × 8 samples, flat groups redrawn.</li>
+          <li><strong>Reward</strong>: format + success, so 0 / 1 / 2; a reply without a tool call ends the episode.</li>
+          <li><strong>Weights</strong>: LoRA rank 32 / alpha 64, lr 1e-4, fp32 master weights.</li>
+          <li><strong>Compute</strong>: 8 × H100 + 8 CPU nodes for the simulators, ~58 min a step.</li>
+          <li><strong>Validation</strong>: mip256 (256 fixed val_unseen episodes) every 2 steps; full split separately.</li>
+        </ul>
+
+        <h2><span class="sn">2</span>Results</h2>
+
+        <div class="figscroll">
+<svg class="fig" viewBox="0 0 780 330" role="img" aria-label="Validation success on 256 R2R-CE val_unseen episodes at every even training step of GRPO-1.1.4, from 0.426 at step 2 to 0.605 at step 86 and 0.582 at step 100; the base model reads 0.430.">
+<line x1="62" x2="756" y1="278.0" y2="278.0" class="grid"/><text x="54" y="282.0" text-anchor="end" class="dim">0.35</text>
+<line x1="62" x2="756" y1="235.0" y2="235.0" class="grid"/><text x="54" y="239.0" text-anchor="end" class="dim">0.40</text>
+<line x1="62" x2="756" y1="192.0" y2="192.0" class="grid"/><text x="54" y="196.0" text-anchor="end" class="dim">0.45</text>
+<line x1="62" x2="756" y1="149.0" y2="149.0" class="grid"/><text x="54" y="153.0" text-anchor="end" class="dim">0.50</text>
+<line x1="62" x2="756" y1="106.0" y2="106.0" class="grid"/><text x="54" y="110.0" text-anchor="end" class="dim">0.55</text>
+<line x1="62" x2="756" y1="63.0" y2="63.0" class="grid"/><text x="54" y="67.0" text-anchor="end" class="dim">0.60</text>
+<line x1="62" x2="756" y1="20.0" y2="20.0" class="grid"/><text x="54" y="24.0" text-anchor="end" class="dim">0.65</text>
+<text x="62.0" y="296" text-anchor="middle" class="dim">0</text>
+<text x="200.8" y="296" text-anchor="middle" class="dim">20</text>
+<text x="339.6" y="296" text-anchor="middle" class="dim">40</text>
+<text x="478.4" y="296" text-anchor="middle" class="dim">60</text>
+<text x="617.2" y="296" text-anchor="middle" class="dim">80</text>
+<text x="756.0" y="296" text-anchor="middle" class="dim">100</text>
+<text x="409.0" y="320" text-anchor="middle" class="dim">training step</text>
+<text x="16" y="149.0" text-anchor="middle" class="dim" transform="rotate(-90 16 149.0)">success rate (mip256)</text>
+<line x1="62" x2="756" y1="209.2" y2="209.2" class="base"/><text x="752" y="224.2" text-anchor="end" class="dim">base model 0.430</text>
+<polyline points="75.9,212.8 89.8,175.9 103.6,142.3 117.5,209.5 131.4,189.3 145.3,138.9 159.2,162.4 173.0,169.2 186.9,118.8 200.8,159.1 214.7,172.5 228.6,122.1 242.4,162.4 256.3,186.0 270.2,165.8 284.1,145.6 298.0,128.8 311.8,125.5 325.7,155.7 339.6,115.4 353.5,115.4 367.4,88.5 381.2,125.5 395.1,112.0 409.0,115.4 422.9,108.7 436.8,152.4 450.6,108.7 464.5,132.2 478.4,98.6 492.3,95.2 506.2,105.3 520.0,95.2 533.9,88.5 547.8,105.3 561.7,78.5 575.6,118.8 589.4,61.7 603.3,88.5 617.2,115.4 631.1,81.8 645.0,91.9 658.8,58.3 672.7,78.5 686.6,81.8 700.5,71.7 714.4,88.5 728.2,98.6 742.1,98.6 756.0,78.5" class="line"/>
+<circle cx="75.9" cy="212.8" r="3" class="dot"><title>step 2: 0.426 (12,806 tokens / episode)</title></circle>
+<circle cx="89.8" cy="175.9" r="3" class="dot"><title>step 4: 0.469 (9,263 tokens / episode)</title></circle>
+<circle cx="103.6" cy="142.3" r="3" class="dot"><title>step 6: 0.508 (7,828 tokens / episode)</title></circle>
+<circle cx="117.5" cy="209.5" r="3" class="dot"><title>step 8: 0.430 (7,625 tokens / episode)</title></circle>
+<circle cx="131.4" cy="189.3" r="3" class="dot"><title>step 10: 0.453 (7,784 tokens / episode)</title></circle>
+<circle cx="145.3" cy="138.9" r="3" class="dot"><title>step 12: 0.512 (7,565 tokens / episode)</title></circle>
+<circle cx="159.2" cy="162.4" r="3" class="dot"><title>step 14: 0.484 (7,093 tokens / episode)</title></circle>
+<circle cx="173.0" cy="169.2" r="3" class="dot"><title>step 16: 0.477 (7,373 tokens / episode)</title></circle>
+<circle cx="186.9" cy="118.8" r="3" class="dot"><title>step 18: 0.535 (7,569 tokens / episode)</title></circle>
+<circle cx="200.8" cy="159.1" r="3" class="dot"><title>step 20: 0.488 (7,534 tokens / episode)</title></circle>
+<circle cx="214.7" cy="172.5" r="3" class="dot"><title>step 22: 0.473 (7,608 tokens / episode)</title></circle>
+<circle cx="228.6" cy="122.1" r="3" class="dot"><title>step 24: 0.531 (7,527 tokens / episode)</title></circle>
+<circle cx="242.4" cy="162.4" r="3" class="dot"><title>step 26: 0.484 (7,638 tokens / episode)</title></circle>
+<circle cx="256.3" cy="186.0" r="3" class="dot"><title>step 28: 0.457 (6,750 tokens / episode)</title></circle>
+<circle cx="270.2" cy="165.8" r="3" class="dot"><title>step 30: 0.480 (6,208 tokens / episode)</title></circle>
+<circle cx="284.1" cy="145.6" r="3" class="dot"><title>step 32: 0.504 (6,540 tokens / episode)</title></circle>
+<circle cx="298.0" cy="128.8" r="3" class="dot"><title>step 34: 0.523 (6,612 tokens / episode)</title></circle>
+<circle cx="311.8" cy="125.5" r="3" class="dot"><title>step 36: 0.527 (6,661 tokens / episode)</title></circle>
+<circle cx="325.7" cy="155.7" r="3" class="dot"><title>step 38: 0.492 (6,964 tokens / episode)</title></circle>
+<circle cx="339.6" cy="115.4" r="3" class="dot"><title>step 40: 0.539 (6,333 tokens / episode)</title></circle>
+<circle cx="353.5" cy="115.4" r="3" class="dot"><title>step 42: 0.539 (6,598 tokens / episode)</title></circle>
+<circle cx="367.4" cy="88.5" r="3" class="dot"><title>step 44: 0.570 (6,544 tokens / episode)</title></circle>
+<circle cx="381.2" cy="125.5" r="3" class="dot"><title>step 46: 0.527 (6,640 tokens / episode)</title></circle>
+<circle cx="395.1" cy="112.0" r="3" class="dot"><title>step 48: 0.543 (7,136 tokens / episode)</title></circle>
+<circle cx="409.0" cy="115.4" r="3" class="dot"><title>step 50: 0.539 (7,572 tokens / episode)</title></circle>
+<circle cx="422.9" cy="108.7" r="3" class="dot"><title>step 52: 0.547 (6,918 tokens / episode)</title></circle>
+<circle cx="436.8" cy="152.4" r="3" class="dot"><title>step 54: 0.496 (6,523 tokens / episode)</title></circle>
+<circle cx="450.6" cy="108.7" r="3" class="dot"><title>step 56: 0.547 (6,479 tokens / episode)</title></circle>
+<circle cx="464.5" cy="132.2" r="3" class="dot"><title>step 58: 0.520 (6,007 tokens / episode)</title></circle>
+<circle cx="478.4" cy="98.6" r="3" class="dot"><title>step 60: 0.559 (5,990 tokens / episode)</title></circle>
+<circle cx="492.3" cy="95.2" r="3" class="dot"><title>step 62: 0.562 (6,064 tokens / episode)</title></circle>
+<circle cx="506.2" cy="105.3" r="3" class="dot"><title>step 64: 0.551 (5,851 tokens / episode)</title></circle>
+<circle cx="520.0" cy="95.2" r="3" class="dot"><title>step 66: 0.562 (6,408 tokens / episode)</title></circle>
+<circle cx="533.9" cy="88.5" r="3" class="dot"><title>step 68: 0.570 (6,310 tokens / episode)</title></circle>
+<circle cx="547.8" cy="105.3" r="3" class="dot"><title>step 70: 0.551 (6,194 tokens / episode)</title></circle>
+<circle cx="561.7" cy="78.5" r="3" class="dot"><title>step 72: 0.582 (6,411 tokens / episode)</title></circle>
+<circle cx="575.6" cy="118.8" r="3" class="dot"><title>step 74: 0.535 (6,439 tokens / episode)</title></circle>
+<circle cx="589.4" cy="61.7" r="3" class="dot"><title>step 76: 0.602 (5,810 tokens / episode)</title></circle>
+<circle cx="603.3" cy="88.5" r="3" class="dot"><title>step 78: 0.570 (6,011 tokens / episode)</title></circle>
+<circle cx="617.2" cy="115.4" r="3" class="dot"><title>step 80: 0.539 (6,217 tokens / episode)</title></circle>
+<circle cx="631.1" cy="81.8" r="3" class="dot"><title>step 82: 0.578 (6,214 tokens / episode)</title></circle>
+<circle cx="645.0" cy="91.9" r="3" class="dot"><title>step 84: 0.566 (6,155 tokens / episode)</title></circle>
+<circle cx="658.8" cy="58.3" r="3" class="dot"><title>step 86: 0.605 (5,931 tokens / episode)</title></circle>
+<circle cx="672.7" cy="78.5" r="3" class="dot"><title>step 88: 0.582 (5,768 tokens / episode)</title></circle>
+<circle cx="686.6" cy="81.8" r="3" class="dot"><title>step 90: 0.578 (6,050 tokens / episode)</title></circle>
+<circle cx="700.5" cy="71.7" r="3" class="dot"><title>step 92: 0.590 (5,933 tokens / episode)</title></circle>
+<circle cx="714.4" cy="88.5" r="3" class="dot"><title>step 94: 0.570 (5,963 tokens / episode)</title></circle>
+<circle cx="728.2" cy="98.6" r="3" class="dot"><title>step 96: 0.559 (5,867 tokens / episode)</title></circle>
+<circle cx="742.1" cy="98.6" r="3" class="dot"><title>step 98: 0.559 (6,331 tokens / episode)</title></circle>
+<circle cx="756.0" cy="78.5" r="3" class="dot"><title>step 100: 0.582 (6,254 tokens / episode)</title></circle>
+<text x="658.8" y="48.3" text-anchor="middle" class="at">step 86: 0.605</text>
+
+</svg>
+
+        </div>
+        <p class="cap">Validation success on mip256, every even step. Hover a point for its value.</p>
+
+        <p>Full val_unseen, three checkpoints:</p>
+
+        <div class="table-wrap"><table>
+          <thead><tr><th>checkpoint</th><th>success</th><th>oracle success</th><th>SPL</th><th>tokens / episode</th></tr></thead>
+          <tbody>
+            <tr><td>step 44</td><td>0.512</td><td>0.639</td><td>0.384</td><td>6,382</td></tr>
+            <tr><td>step 56</td><td>0.532</td><td>0.652</td><td>0.403</td><td>6,040</td></tr>
+            <tr><td>step 76</td><td><strong>0.591</strong></td><td>0.717</td><td>0.421</td><td>5,915</td></tr>
+          </tbody>
+        </table></div>
+
+        <ul>
+          <li>Paired by episode: step 76 − step 56 = +0.059 (4.5 se); step 76 − step 44 = +0.079 (6.1 se).</li>
+          <li>Step 44 → 56 (+0.021, 1.6 se) is within noise.</li>
+          <li>A 256-episode reading (se ≈ 0.03) cannot show these gaps; the full split can.</li>
+        </ul>
+
+        <p>How the policy changed, step 2 → step 100 (mip256):</p>
+        <ul>
+          <li>format errors 7.4 % → 0;</li>
+          <li>tokens an episode 12,806 → 6,254;</li>
+          <li>entropy 1.18 → 0.27;</li>
+          <li>oracle success 0.559 → 0.672, SPL 0.354 → 0.436.</li>
+        </ul>
+
+        <p><strong>Not yet measured:</strong></p>
+        <ul>
+          <li>the base on the full split in this setting (an older harness gave 0.468, not comparable);</li>
+          <li>a repeat of one checkpoint, for run-to-run noise.</li>
+        </ul>
+
+        <h2><span class="sn">3</span>What held us back</h2>
+
+        <p>The previous version (GRPO-1.1.2, lr 1e-5, adapter merged) sat at 0.395–0.453 for 22 steps. Two causes:</p>
+        <ul>
+          <li>
+            <strong>bf16 weights.</strong> Near 0.01, neighbouring bf16 values are 6e-5 apart, so a ~1e-5 update
+            rounds back. Only 41 % of <code>lora_A</code> changed over 24 steps. Fix: fp32 master weights.
+          </li>
+          <li>
+            <strong>Merged adapter.</strong> Merging into bf16 rollout weights rounded away about three quarters of
+            the update (cos 0.44, norm 60 % at step 22). Fix: serve the adapter unmerged, lr 1e-4.
+          </li>
+        </ul>
+        <p>An earlier line (GDPO, seven dense reward terms) showed another failure:</p>
+        <ul>
+          <li>late turns are mostly in failing episodes, so their tokens are pushed down whatever they say;</li>
+          <li>replies there drift into prose without a tool call, 10–15 steps before format errors appear.</li>
+        </ul>
+
+        <h2><span class="sn">4</span>The training stack</h2>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 420" role="img" aria-label="System overview. On the GPU nodes the Trainer drives an FSDP actor and vLLM replicas and draws episodes from MipTask; each episode runs in a resident harness worker whose model endpoint is the recording proxy, which generates on vLLM and hands the tape back to the task. On the CPU nodes an OTS front leases environments and toolboxes from eight members; the harness's tool calls go straight to the leased instance's URL.">
+          <rect x="20" y="30" width="380" height="378" rx="12" class="ghost"/>
+          <text x="32" y="22" class="dim">GPU nodes · 8 × H100</text>
+          <rect x="430" y="30" width="350" height="378" rx="12" class="ghost"/>
+          <text x="442" y="22" class="dim">CPU nodes · OTS pool</text>
+
+          <rect x="40" y="50" width="340" height="50" rx="9" class="accent"/>
+          <text x="210" y="71" text-anchor="middle" class="at">Trainer</text>
+          <text x="210" y="89" text-anchor="middle" class="dim">single controller · owns the step loop</text>
+
+          <rect x="40" y="140" width="150" height="56" rx="9" class="box"/>
+          <text x="115" y="163" text-anchor="middle" class="t">FSDP actor</text>
+          <text x="115" y="181" text-anchor="middle" class="dim">log-prob · update · fp32</text>
+          <rect x="230" y="140" width="150" height="56" rx="9" class="box"/>
+          <text x="305" y="163" text-anchor="middle" class="t">vLLM replicas</text>
+          <text x="305" y="181" text-anchor="middle" class="dim">base + LoRA adapter</text>
+
+          <rect x="40" y="230" width="270" height="50" rx="9" class="box"/>
+          <text x="175" y="251" text-anchor="middle" class="t">MipTask (R2R-CE)</text>
+          <text x="175" y="269" text-anchor="middle" class="dim">runs episodes through MIP · scores them</text>
+
+          <rect x="40" y="320" width="150" height="56" rx="9" class="box"/>
+          <text x="115" y="343" text-anchor="middle" class="t">harness worker</text>
+          <text x="115" y="361" text-anchor="middle" class="dim">mini-swe-agent, resident</text>
+          <rect x="230" y="320" width="150" height="56" rx="9" class="accent"/>
+          <text x="305" y="343" text-anchor="middle" class="at">recording proxy</text>
+          <text x="305" y="361" text-anchor="middle" class="dim">the harness's "model"</text>
+
+          <path class="edge" d="M115,100 V140"/>
+          <path class="edge" d="M305,100 V140"/>
+          <text x="312" y="124" class="dim">weights</text>
+          <path class="edge" d="M210,100 V230"/>
+          <text x="217" y="124" class="dim">places</text>
+          <path class="edge" d="M115,280 V320"/>
+          <text x="122" y="304" class="dim">episode</text>
+          <path class="edge" d="M190,348 H230"/>
+          <text x="210" y="341" text-anchor="middle" class="dim">chat</text>
+          <path class="edge" d="M345,320 V196"/>
+          <text x="352" y="262" class="dim">generate</text>
+          <path class="edgeAd" d="M285,320 V280"/>
+          <text x="278" y="304" text-anchor="end" class="at" style="font-size:11.5px">tape</text>
+
+          <rect x="450" y="50" width="310" height="50" rx="9" class="accent"/>
+          <text x="605" y="71" text-anchor="middle" class="at">OTS front</text>
+          <text x="605" y="89" text-anchor="middle" class="dim">leases · driver verbs (place, evaluate) · health</text>
+          <path class="edge" d="M310,248 H412 V75 H450"/>
+          <text x="0" y="0" class="dim" transform="translate(422 190) rotate(-90)">lease</text>
+
+          <g>
+            <rect x="450" y="140" width="96" height="112" rx="9" class="box"/>
+            <text x="498" y="160" text-anchor="middle" class="t">member</text>
+            <rect x="455" y="170" width="86" height="34" rx="6" class="box"/>
+            <text x="498" y="185" text-anchor="middle" class="mono" style="font-size:10.5px">env process</text>
+            <text x="498" y="198" text-anchor="middle" class="dim" style="font-size:10.5px">8 envs · 1 scene</text>
+            <rect x="460" y="210" width="76" height="30" rx="6" class="box"/>
+            <text x="498" y="229" text-anchor="middle" class="mono">toolbox</text>
+          </g>
+          <g>
+            <rect x="557" y="140" width="96" height="112" rx="9" class="box"/>
+            <text x="605" y="160" text-anchor="middle" class="t">member</text>
+            <rect x="562" y="170" width="86" height="34" rx="6" class="box"/>
+            <text x="605" y="185" text-anchor="middle" class="mono" style="font-size:10.5px">env process</text>
+            <text x="605" y="198" text-anchor="middle" class="dim" style="font-size:10.5px">8 envs · 1 scene</text>
+            <rect x="567" y="210" width="76" height="30" rx="6" class="box"/>
+            <text x="605" y="229" text-anchor="middle" class="mono">toolbox</text>
+          </g>
+          <g>
+            <rect x="664" y="140" width="96" height="112" rx="9" class="box"/>
+            <text x="712" y="160" text-anchor="middle" class="t">member</text>
+            <text x="712" y="200" text-anchor="middle" class="dim">… × 8</text>
+          </g>
+          <path class="edge" d="M498,100 V140"/>
+          <path class="edge" d="M605,100 V140"/>
+          <path class="edge" d="M712,100 V140"/>
+          <text x="650" y="278" text-anchor="middle" class="dim">8 members · 3 cores · 40 GB each</text>
+          <text x="650" y="296" text-anchor="middle" class="dim">scenes stay loaded across episodes</text>
+
+          <path class="edgeA" d="M115,376 V396 H498 V252"/>
+          <text x="200" y="391" class="at" style="font-size:11.5px">tool calls → the lease's URL</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>One training step's machinery. Grey arrows carry control; green arrows carry the episode's own traffic.</p>
+
+        <ul>
+          <li><strong>Trainer</strong> (GPU nodes): owns the loop and the weights; verl kept as a library of parts.</li>
+          <li><strong>MIP</strong>: runs each episode exactly as in evaluation; only the model address changes.</li>
+          <li><strong>Recording proxy</strong>: the harness's "model"; generates on vLLM and keeps the token tape.</li>
+          <li><strong>OTS</strong> (CPU nodes): hosts simulators and tools behind leases.</li>
+        </ul>
+
+        <p><strong><code>eapt_lightning</code></strong>: Lightning's contract, none of its code.</p>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 180" role="img" aria-label="One training step: rollout, old log-prob, advantage, update, sync weights, then the next rollout. Under each stage, the object that does it: Task, Backend, Algorithm, Backend, Backend.">
+          <rect x="20" y="30" width="138" height="62" rx="9" class="accent"/>
+          <text x="89" y="54" text-anchor="middle" class="at">rollout</text>
+          <text x="89" y="72" text-anchor="middle" class="dim">32 places × 8</text>
+          <text x="89" y="85" text-anchor="middle" class="dim">flat groups redrawn</text>
+          <rect x="176" y="30" width="138" height="62" rx="9" class="box"/>
+          <text x="245" y="54" text-anchor="middle" class="t">old log-prob</text>
+          <text x="245" y="72" text-anchor="middle" class="dim">actor scores</text>
+          <text x="245" y="85" text-anchor="middle" class="dim">the sampled ids</text>
+          <rect x="332" y="30" width="138" height="62" rx="9" class="box"/>
+          <text x="401" y="54" text-anchor="middle" class="t">advantage</text>
+          <text x="401" y="72" text-anchor="middle" class="dim">reward normalised</text>
+          <text x="401" y="85" text-anchor="middle" class="dim">within its place</text>
+          <rect x="488" y="30" width="138" height="62" rx="9" class="box"/>
+          <text x="557" y="54" text-anchor="middle" class="t">update</text>
+          <text x="557" y="72" text-anchor="middle" class="dim">clip 0.2 · token-mean</text>
+          <text x="557" y="85" text-anchor="middle" class="dim">one row = one episode</text>
+          <rect x="644" y="30" width="138" height="62" rx="9" class="box"/>
+          <text x="713" y="54" text-anchor="middle" class="t">sync weights</text>
+          <text x="713" y="72" text-anchor="middle" class="dim">adapter → vLLM</text>
+          <text x="713" y="85" text-anchor="middle" class="dim">every 2 steps: val</text>
+          <path class="edge" d="M158,61 H176"/>
+          <path class="edge" d="M314,61 H332"/>
+          <path class="edge" d="M470,61 H488"/>
+          <path class="edge" d="M626,61 H644"/>
+          <text x="89" y="112" text-anchor="middle" class="mono">Task</text>
+          <text x="245" y="112" text-anchor="middle" class="mono">Backend</text>
+          <text x="401" y="112" text-anchor="middle" class="mono">Algorithm</text>
+          <text x="557" y="112" text-anchor="middle" class="mono">Algorithm.loss · Backend</text>
+          <text x="713" y="112" text-anchor="middle" class="mono">Backend</text>
+          <path class="edgeAd" d="M713,124 V150 H89 V124"/>
+          <text x="401" y="168" text-anchor="middle" class="dim">next step · the Trainer calls each object in this order; a class YAML says which ones</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>A step, and which of the framework's objects does each part. <code>Policy</code> (model, LoRA, sampling) is read by all of them.</p>
+
+        <ul>
+          <li>five objects: <code>Policy</code>, <code>Task</code>, <code>Algorithm</code>, <code>Trainer</code>, <code>Backend</code>;</li>
+          <li>a training class = one YAML of constructor arguments;</li>
+          <li>all of verl's methods, one file each: GRPO, DAPO, GSPO, CISPO, RLOO, REINFORCE++, PPO, SFT, distillation;</li>
+          <li>golden tests against verl 0.9.1 for every estimator, loss and KL kind.</li>
+        </ul>
+
+        <p><strong>Recording proxy</strong>: what one episode becomes.</p>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 170" role="img" aria-label="An episode as one training row: the prompt and instruction, then alternating model replies (trained, mask 1) and observations (not trained, mask 0), up to 49,152 tokens.">
+          <text x="40" y="34" class="dim">system + instruction</text>
+          <text x="186" y="34" class="at" style="font-size:11.5px">reasoning + tool call</text>
+          <text x="318" y="34" class="dim">observation (image)</text>
+          <rect x="40" y="46" width="140" height="28" rx="4" class="box"/>
+          <rect x="180" y="46" width="110" height="28" rx="4" class="accent"/>
+          <rect x="290" y="46" width="90" height="28" rx="4" class="box"/>
+          <rect x="380" y="46" width="80" height="28" rx="4" class="accent"/>
+          <rect x="460" y="46" width="90" height="28" rx="4" class="box"/>
+          <rect x="550" y="46" width="60" height="28" rx="4" class="accent"/>
+          <text x="632" y="65" text-anchor="middle" class="dim">· · ·</text>
+          <rect x="654" y="46" width="40" height="28" rx="4" class="box"/>
+          <rect x="694" y="46" width="66" height="28" rx="4" class="accent"/>
+          <text x="727" y="65" text-anchor="middle" class="at" style="font-size:11px">stop</text>
+          <text x="110" y="94" text-anchor="middle" class="mono">0</text>
+          <text x="235" y="94" text-anchor="middle" class="mono">1</text>
+          <text x="335" y="94" text-anchor="middle" class="mono">0</text>
+          <text x="420" y="94" text-anchor="middle" class="mono">1</text>
+          <text x="505" y="94" text-anchor="middle" class="mono">0</text>
+          <text x="580" y="94" text-anchor="middle" class="mono">1</text>
+          <text x="674" y="94" text-anchor="middle" class="mono">0</text>
+          <text x="727" y="94" text-anchor="middle" class="mono">1</text>
+          <text x="34" y="94" text-anchor="end" class="dim">mask</text>
+          <path class="edge" d="M40,118 H760"/>
+          <text x="400" y="138" text-anchor="middle" class="dim">one episode = one row of at most 49,152 tokens · up to 75 turns · one reward at the end</text>
+          <text x="400" y="156" text-anchor="middle" class="dim">replies are stored as the token ids vLLM sampled, never re-rendered from text</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>What the recording proxy hands back. Only the model's own tokens (green) carry loss; if the harness rewrites its history, the row is cut into segments so no token is trained in a context the model did not see.</p>
+
+        <p><strong>Measured, then changed</strong>:</p>
+        <ul>
+          <li>resident harness worker: session start 16.9 s → 1.5 s;</li>
+          <li>8 envs per env process: placement 16–20 s → 1–3 s, same results;</li>
+          <li>post-update KL logged: the pre-step reading showed only ~half the policy's move;</li>
+          <li>async mode (separate rollout GPUs, staleness bound, episode resume): passes a 27B smoke, not yet in production.</li>
+        </ul>
+
+        <h2><span class="sn">5</span>OTS: where the framework is going</h2>
+
+        <p>One contract: ask for an instance, get <em>a lease and its URL</em>. OTS handles the rest:</p>
+        <ul>
+          <li>placement on nodes and admission by measured memory;</li>
+          <li>warm reuse (same scene, no reload);</li>
+          <li>fault attribution: a crashed env is <em>faulted</em> and dropped, never scored as the policy's failure;</li>
+          <li>cleanup when the owner disappears;</li>
+          <li>a 20-scenario fault drill on CPU after every change.</li>
+        </ul>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 360" role="img" aria-label="OTS. Callers (RL training, evaluation, data collection) ask the OTS front for a lease and get back only a URL. Behind it, kinds of stateful instances: in use today a Habitat environment, EmbodiedScore environments such as LIBERO in docker, and the MIP toolbox; drawn dashed as next, a SLAM or map memory, a code sandbox, a browser, a real robot arm, and other agents' sessions.">
+          <text x="20" y="22" class="dim">callers</text>
+          <rect x="20" y="40" width="168" height="48" rx="9" class="box"/>
+          <text x="104" y="60" text-anchor="middle" class="t">RL training</text>
+          <text x="104" y="77" text-anchor="middle" class="dim">eapt_lightning</text>
+          <rect x="20" y="104" width="168" height="48" rx="9" class="box"/>
+          <text x="104" y="124" text-anchor="middle" class="t">evaluation</text>
+          <text x="104" y="141" text-anchor="middle" class="dim">MIP runs</text>
+          <rect x="20" y="168" width="168" height="48" rx="9" class="box"/>
+          <text x="104" y="188" text-anchor="middle" class="t">data collection</text>
+          <text x="104" y="205" text-anchor="middle" class="dim">SFT / distillation tapes</text>
+
+          <rect x="236" y="80" width="160" height="96" rx="10" class="accent"/>
+          <text x="316" y="106" text-anchor="middle" class="at">OTS</text>
+          <text x="316" y="126" text-anchor="middle" class="dim">placement · admission</text>
+          <text x="316" y="142" text-anchor="middle" class="dim">warm reuse · faults</text>
+          <text x="316" y="158" text-anchor="middle" class="dim">cleanup</text>
+          <path class="edge" d="M188,64 H212 V128 H236"/>
+          <path class="edge" d="M188,128 H236"/>
+          <path class="edge" d="M188,192 H212 V128"/>
+          <text x="104" y="246" text-anchor="middle" class="at" style="font-size:12px">a caller sees only</text>
+          <text x="104" y="263" text-anchor="middle" class="at" style="font-size:12px">"a lease and its URL"</text>
+
+          <rect x="436" y="30" width="344" height="300" rx="12" class="ghost"/>
+          <text x="448" y="22" class="dim">stateful instances behind a lease (one BaseKind each)</text>
+          <path class="edgeA" d="M396,128 H436"/>
+
+          <rect x="452" y="44" width="150" height="44" rx="8" class="box"/>
+          <text x="527" y="63" text-anchor="middle" class="t">Habitat env</text>
+          <text x="527" y="79" text-anchor="middle" class="dim">R2R-CE · 8 envs / scene</text>
+          <rect x="614" y="44" width="150" height="44" rx="8" class="box"/>
+          <text x="689" y="63" text-anchor="middle" class="t">EmbodiedScore envs</text>
+          <text x="689" y="79" text-anchor="middle" class="dim">LIBERO … in docker</text>
+          <rect x="452" y="98" width="150" height="44" rx="8" class="box"/>
+          <text x="527" y="117" text-anchor="middle" class="t">MIP toolbox</text>
+          <text x="527" y="133" text-anchor="middle" class="dim">the agent's tools</text>
+          <text x="689" y="117" text-anchor="middle" class="dim">solid: in use today</text>
+          <text x="689" y="133" text-anchor="middle" class="dim">dashed: next</text>
+
+          <line x1="452" y1="160" x2="764" y2="160" class="grid"/>
+
+          <rect x="452" y="174" width="150" height="44" rx="8" class="ghostA"/>
+          <text x="527" y="193" text-anchor="middle" class="t">map / SLAM memory</text>
+          <text x="527" y="209" text-anchor="middle" class="dim">state across turns</text>
+          <rect x="614" y="174" width="150" height="44" rx="8" class="ghostA"/>
+          <text x="689" y="193" text-anchor="middle" class="t">code sandbox</text>
+          <text x="689" y="209" text-anchor="middle" class="dim">agent writes programs</text>
+          <rect x="452" y="228" width="150" height="44" rx="8" class="ghostA"/>
+          <text x="527" y="247" text-anchor="middle" class="t">browser</text>
+          <text x="527" y="263" text-anchor="middle" class="dim">look things up</text>
+          <rect x="614" y="228" width="150" height="44" rx="8" class="ghostA"/>
+          <text x="689" y="247" text-anchor="middle" class="t">real robot arm</text>
+          <text x="689" y="263" text-anchor="middle" class="dim">one lease = the arm</text>
+          <rect x="452" y="282" width="312" height="36" rx="8" class="ghostA"/>
+          <text x="608" y="305" text-anchor="middle" class="t">other agents' sessions · … any stateful tool</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>Solid boxes run in OTS today; dashed boxes are where it is going. A new kind of instance is one subclass; nothing above OTS changes.</p>
+
+        <ul>
+          <li><strong>Today</strong>: Habitat env, EmbodiedScore envs (LIBERO and others, in docker), MIP toolbox.</li>
+          <li><strong>Next</strong>: any tool with state, e.g. SLAM / map memory, code sandbox, browser, real robot arm, other agents' sessions.</li>
+          <li><strong>Cost of a new tool</strong>: one <code>BaseKind</code> subclass; trainer, MIP and harness unchanged.</li>
+          <li><strong>Goal</strong>: train the policy inside real harnesses, against every stateful tool an embodied agent needs.</li>
+        </ul>
+
+        <h2><span class="sn">6</span>Next</h2>
+
+        <ul>
+          <li>the base on the full split, in the training setting;</li>
+          <li>a repeat checkpoint, to size the noise.</li>
+        </ul>
+
+      </div>
+    </article>
+
+    <footer class="footer">&copy; Jian Zhou</footer>
+  </main>
+  <script src="/_edit/inline-edit.js" defer></script>
+</body>
+</html>
