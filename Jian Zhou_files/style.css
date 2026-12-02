@@ -126,6 +126,13 @@ a:hover, a:focus { color: var(--accent-hover); }
   font-size: 14px;
 }
 .hero__links a { position: relative; }
+.hero__icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 5px;
+  vertical-align: -0.14em;
+  fill: currentColor;
+}
 .hero__links a + a::before {
   content: "·";
   color: var(--border);
