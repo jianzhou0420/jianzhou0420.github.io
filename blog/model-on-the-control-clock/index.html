@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Controller, Supervisor, Programmer: Where the Model Sits on the Control Clock — Jian Zhou</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root{
+      --bg:#fdfdfb;--ink:#1b1d21;--muted:#6b7280;--faint:#9aa1ab;
+      --line:#e6e7e3;--line-soft:#eeefea;--accent:#2f6f5e;--accent-soft:#eef4f1;
+      --code-bg:#f3f4f0;
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);
+      font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      font-size:17px;line-height:1.72;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    .container{max-width:960px;margin:0 auto;padding:0 26px}
+
+    .tabs{display:flex;gap:26px;padding:30px 0 0;font-size:14px}
+    .tabs__link{color:var(--muted);text-decoration:none;letter-spacing:.01em;
+      padding-bottom:3px;border-bottom:1.5px solid transparent;transition:color .15s}
+    .tabs__link:hover{color:var(--ink)}
+    .tabs__link.is-active{color:var(--ink);border-bottom-color:var(--accent)}
+
+    .post-page__header{padding:54px 0 8px}
+    .post-page__date{margin:0 0 14px;font-family:'JetBrains Mono',monospace;font-size:13px;
+      letter-spacing:.06em;color:var(--faint)}
+    .post-page__title{margin:0;font-size:clamp(28px,4.6vw,40px);font-weight:700;
+      letter-spacing:-.022em;line-height:1.16}
+
+    .prose{padding:14px 0 8px}
+    .prose p{margin:0 0 1.35em}
+    .prose strong{font-weight:600;color:#15171a}
+    .prose em{font-style:italic;color:#33363b}
+    .prose a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cfe0d9}
+    .prose a:hover{border-bottom-color:var(--accent)}
+    .prose ul{margin:0 0 1.35em;padding-left:1.4em}
+    .prose li{margin:0 0 .45em}
+
+    .lede{font-size:18.5px;line-height:1.6;color:#34383d;margin:6px 0 0;padding-bottom:6px}
+    .lede em{color:#1d2b26;font-style:normal;font-weight:600}
+
+    .prose h2{font-size:clamp(21px,3vw,26px);font-weight:700;letter-spacing:-.012em;line-height:1.25;
+      margin:1.5em 0 .15em;padding-top:1.4em;border-top:1px solid var(--line)}
+    .prose h2 .sn{color:var(--accent);font-weight:700;margin-right:.55em}
+
+    code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:var(--code-bg);
+      border-radius:4px;padding:.1em .4em;color:#2c2f34;border:1px solid #e8e9e4}
+
+    /* hand-drawn SVG figures — the argument lives here */
+    svg.fig{width:100%;height:auto;max-width:780px;display:block;margin:2em auto}
+    .fig text{font-family:'Inter',system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+    .fig .t{font-weight:600}
+    .fig .dim{fill:var(--muted);font-size:11.5px}
+    .fig .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;fill:#4b5058}
+    .fig .box{fill:#ffffff;stroke:#c9cbc4;stroke-width:1.2}
+    .fig .accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+    .fig .at{fill:var(--accent);font-weight:600}
+    .fig .ghost{fill:none;stroke:#c9cbc4;stroke-width:1.1;stroke-dasharray:5 4}
+    .fig .edge{stroke:#8b9096;stroke-width:1.4;fill:none;marker-end:url(#bl-m)}
+    .fig .edgeA{stroke:var(--accent);stroke-width:1.6;fill:none;marker-end:url(#bl-a)}
+    .fig .edgeAd{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:6 5;marker-end:url(#bl-a)}
+    .fig .tick{stroke:#8b9096;stroke-width:1.2}
+
+    .table-wrap{overflow-x:auto;margin:1.6em 0;-webkit-overflow-scrolling:touch;
+      border:1px solid var(--line);border-radius:8px}
+    table{width:100%;min-width:560px;border-collapse:collapse;font-size:13.5px;line-height:1.55;background:#fff}
+    thead th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.02em;color:var(--muted);
+      background:#fafaf7;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:bottom}
+    tbody td{padding:12px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover{background:#fafaf8}
+    td:first-child{font-weight:600;color:#202327;min-width:135px}
+    td+td{border-left:1px solid var(--line-soft);color:#41454b}
+    table strong{font-weight:600;color:#1d2b26}
+
+    blockquote{margin:2.2em 0;padding:18px 22px;background:var(--accent-soft);border-left:3px solid var(--accent);
+      border-radius:0 6px 6px 0;font-size:16.5px;line-height:1.66;color:#2c3a35}
+    blockquote strong{color:#1d2b26}
+
+    details.fold{margin:1.1em 0 1.8em;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
+    details.fold summary{cursor:pointer;padding:10px 16px;font-size:13.5px;color:var(--muted);
+      font-weight:500;user-select:none;list-style-position:inside}
+    details.fold summary:hover{color:var(--ink)}
+    details.fold[open] summary{border-bottom:1px solid var(--line-soft)}
+    details.fold .fold__body{padding:12px 18px 2px;font-size:15px;line-height:1.66;color:#41454b}
+
+    .refs{margin-top:10px}
+    .refs__item{position:relative;padding-left:2.9em;margin:0 0 .7em;font-size:14px;line-height:1.62;color:#41454b}
+    .refs__n{position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--faint)}
+    .refs__item em{font-style:italic;color:#5c6066}
+    .refs a{color:var(--accent);border-bottom:1px solid #cfe0d9}
+
+    .footer{margin-top:48px;padding:26px 0 60px;border-top:1px solid var(--line);
+      font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+
+    @media(max-width:600px){
+      body{font-size:16px}
+      table{font-size:13px}
+      thead th,tbody td{padding:10px 11px}
+    }
+  </style>
+  <script src="/assets/analytics.js"></script>
+</head>
+
+<body>
+  <main class="container">
+    <nav class="tabs">
+      <a class="tabs__link" href="/">Home</a>
+      <a class="tabs__link is-active" href="/#blog">Blog</a>
+    </nav>
+
+    <article class="post-page">
+      <header class="post-page__header">
+        <p class="post-page__date">2026-09-11</p>
+        <h1 class="post-page__title">Controller, Supervisor, Programmer: Where the Model Sits on the Control Clock</h1>
+      </header>
+
+      <div class="prose">
+
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <marker id="bl-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9096"/></marker>
+          <marker id="bl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/></marker>
+        </defs></svg>
+
+        <p class="lede">
+          Two recent systems both get described as "a language model controlling a robot". In Anthropic's
+          <a href="https://www.anthropic.com/research/claude-plays-robotics">Claude Plays Robotics</a> [1] the model
+          emits motor commands at a fraction of a hertz while the simulator waits. In the
+          <a href="https://github.com/lingxiao-guo/GPT6-dex-physical-retarget">GPT6-dex-physical-retarget</a> [2]
+          experiments a coding agent writes a controller that then runs at a kilohertz with no model anywhere in the
+          loop. Same sentence, different machine. The question that separates them is not what the model knows but
+          <em>where its output lands relative to the control clock</em>: on the actuator, on a policy's dial, or in
+          source code. Those three landing places give three names, <em>controller</em>, <em>supervisor</em>,
+          <em>programmer</em>, and the third one is not a controller that happens to write code.
+        </p>
+
+        <h2><span class="sn">1</span>Two Systems, One Sentence, Different Clocks</h2>
+
+        <p>
+          Claude Plays Robotics puts a frontier model in front of a quadruped, a humanoid, or a Franka arm and lets it
+          act through several interfaces. In the lowest one the model sets motor torques directly; in the next it
+          writes a Python controller; in the highest it sends commands to a pretrained policy and decides when to
+          override it. The reported inference rate is 0.2 to 0.4 Hz, and the simulator pauses between calls so that
+          latency does not dominate the result. The model's output is the action, and the loop ticks when the model
+          returns.
+        </p>
+
+        <p>
+          GPT6-dex-physical-retarget is a public archive of two Codex sessions. The prompt hands the agent a video of a
+          person serving rice, or turning a Rubik's cube, plus MuJoCo and Blender, and asks for a physical replay on two
+          dexterous hands. The agent writes the object reconstruction, the hand IK, a contact-aware controller, and a
+          set of parameter-search scripts. The controller it ships is plain numpy: at every simulation step (1 ms for
+          the rice task, 0.83 ms for the cube) it reads a precomputed reference pose, adds a small bounded correction
+          from the object's position error, and writes 52 joint targets into MuJoCo's position servos. We reproduced the
+          archive end to end and found no API call, no model, and no token anywhere in the runtime path. The model's
+          output was the code, the parameters, and the decision about which candidate to accept, all made minutes to
+          hours apart, before the rollout that counts.
+        </p>
+
+        <svg class="fig" viewBox="0 0 760 330" role="img" aria-label="Three rows against one control clock. Row one, controller: a model box sits on every tick of the clock and its arrow lands on the actuator. Row two, supervisor: a policy box sits on every tick; a model box sits above it and touches it only every few ticks. Row three, programmer: the model box sits entirely to the left of the clock, an arrow labelled code enters the loop before the first tick, and a dashed arrow labelled score returns to the model after the last tick.">
+          <text x="380" y="22" text-anchor="middle" class="t">one control clock, three places the model can sit</text>
+
+          <!-- clock axis -->
+          <line x1="230" y1="300" x2="660" y2="300" class="tick"/>
+          <text x="232" y="288" class="dim">control clock · one tick = one env.step</text>
+          <g class="tick"><line x1="250" y1="294" x2="250" y2="306"/><line x1="302" y1="294" x2="302" y2="306"/><line x1="354" y1="294" x2="354" y2="306"/><line x1="406" y1="294" x2="406" y2="306"/><line x1="458" y1="294" x2="458" y2="306"/><line x1="510" y1="294" x2="510" y2="306"/><line x1="562" y1="294" x2="562" y2="306"/><line x1="614" y1="294" x2="614" y2="306"/></g>
+
+          <!-- row 1: controller -->
+          <text x="20" y="72" class="t">controller</text>
+          <text x="20" y="90" class="dim">model output = action</text>
+          <rect x="232" y="54" width="36" height="24" rx="5" class="accent"/><text x="250" y="70" text-anchor="middle" class="at" font-size="11">M</text><rect x="284" y="54" width="36" height="24" rx="5" class="accent"/><text x="302" y="70" text-anchor="middle" class="at" font-size="11">M</text><rect x="336" y="54" width="36" height="24" rx="5" class="accent"/><text x="354" y="70" text-anchor="middle" class="at" font-size="11">M</text><rect x="388" y="54" width="36" height="24" rx="5" class="accent"/><text x="406" y="70" text-anchor="middle" class="at" font-size="11">M</text><rect x="440" y="54" width="36" height="24" rx="5" class="accent"/><text x="458" y="70" text-anchor="middle" class="at" font-size="11">M</text><rect x="492" y="54" width="36" height="24" rx="5" class="accent"/><text x="510" y="70" text-anchor="middle" class="at" font-size="11">M</text><rect x="544" y="54" width="36" height="24" rx="5" class="accent"/><text x="562" y="70" text-anchor="middle" class="at" font-size="11">M</text><rect x="596" y="54" width="36" height="24" rx="5" class="accent"/><text x="614" y="70" text-anchor="middle" class="at" font-size="11">M</text>
+          <text x="740" y="70" text-anchor="end" class="dim">clock waits for M</text>
+
+          <!-- row 2: supervisor -->
+          <text x="20" y="158" class="t">supervisor</text>
+          <text x="20" y="176" class="dim">model output = a dial on a policy</text>
+          <rect x="232" y="164" width="400" height="22" rx="5" class="box"/>
+          <text x="432" y="179" text-anchor="middle" class="mono">policy runs every tick</text>
+          <rect x="232" y="122" width="36" height="24" rx="5" class="accent"/><text x="250" y="138" text-anchor="middle" class="at" font-size="11">M</text><path class="edgeA" d="M250,146 V164"/><rect x="388" y="122" width="36" height="24" rx="5" class="accent"/><text x="406" y="138" text-anchor="middle" class="at" font-size="11">M</text><path class="edgeA" d="M406,146 V164"/><rect x="544" y="122" width="36" height="24" rx="5" class="accent"/><text x="562" y="138" text-anchor="middle" class="at" font-size="11">M</text><path class="edgeA" d="M562,146 V164"/>
+          <text x="740" y="138" text-anchor="end" class="dim">M every N ticks</text>
+
+          <!-- row 3: programmer -->
+          <text x="20" y="244" class="t">programmer</text>
+          <text x="20" y="262" class="dim">model output = source code</text>
+          <rect x="150" y="226" width="36" height="24" rx="5" class="accent"/><text x="168" y="242" text-anchor="middle" class="at" font-size="11">M</text>
+          <rect x="232" y="250" width="400" height="22" rx="5" class="box"/>
+          <text x="432" y="265" text-anchor="middle" class="mono">deterministic program runs every tick · no M</text>
+          <path class="edgeA" d="M186,238 H222 V250"/>
+          <text x="205" y="232" text-anchor="middle" class="dim">code</text>
+          <path class="edgeAd" d="M632,261 H656 V214 H190"/>
+          <text x="420" y="208" text-anchor="middle" class="dim">score after the whole rollout · the next iteration edits the code</text>
+          <text x="740" y="288" text-anchor="end" class="dim">M absent at run time</text>
+
+          <text x="380" y="326" text-anchor="middle" class="dim" font-size="10.5">shaded box = the model · white box = code or a trained policy · dashed = happens between rollouts, not inside one</text>
+        </svg>
+
+        <h2><span class="sn">2</span>One Question Sorts Them: Where Does the Output Land?</h2>
+
+        <p>
+          Follow the tokens. Every system in this space has a model producing text somewhere; the question is what
+          that text is consumed as. It can be consumed as an action, as a decision about a running policy, or as a
+          program that will produce actions later. That gives three names and, usefully, three control frequencies.
+        </p>
+
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>What the model's output is</th><th>Model's own control frequency</th><th>Who touches the actuator at each tick</th><th>Examples</th></tr></thead>
+          <tbody>
+            <tr><td>Controller<br><span style="font-weight:400;color:var(--muted)">LLM-as-controller</span></td>
+                <td>The action itself: torques, joint targets, velocity commands, or a per-step tool call</td>
+                <td>Equal to the action rate. In practice 0.2 to 0.4 Hz with the simulator paused</td>
+                <td>The model, every tick</td>
+                <td>Claude Plays Robotics low-level control [1]; ReAct-style embodied agents [3]</td></tr>
+            <tr><td>Supervisor<br><span style="font-weight:400;color:var(--muted)">LLM-as-supervisor</span></td>
+                <td>A choice about a policy that is already running: which skill, when to override, when to replan</td>
+                <td>Far below the action rate; roughly once per subtask or per chunk</td>
+                <td>A trained policy; the model reaches in occasionally</td>
+                <td>Claude Plays Robotics VLA supervision [1]; SayCan [4]; Inner Monologue [5]</td></tr>
+            <tr><td>Programmer<br><span style="font-weight:400;color:var(--muted)">LLM-as-programmer</span></td>
+                <td>Source code, parameters, a reward function, a skill library: a persistent artifact</td>
+                <td>Zero at run time. One edit per iteration while developing, minutes to hours apart</td>
+                <td>A deterministic program or an optimizer's product; the model is absent</td>
+                <td>GPT6-dex-physical-retarget [2]; Code as Policies [6]; Voyager [7]; Eureka [8]</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>
+          The frequency column is the operational test. A controller's frequency is the action rate, because the world
+          waits for it. A supervisor's frequency is its decision rate, and the actuator is served by something else in
+          between. A programmer's frequency at deployment is zero; the only clock it lives on is the iteration clock of
+          its own development loop.
+        </p>
+
+        <h2><span class="sn">3</span>A Programmer Is Not a Controller That Writes Code</h2>
+
+        <p>
+          The obvious objection is that Claude Plays Robotics also has an interface where the model writes a Python
+          controller, so writing code cannot be what separates the two. It is not. What separates them is <em>when</em>
+          the code is written relative to the rollout, and whether the model is still in the loop while it runs.
+        </p>
+
+        <p>
+          In the Claude Plays Robotics code interface the model writes a snippet, watches it run for a few seconds,
+          reads the result, and writes the next snippet. The code is the vehicle for this step's action; the model is
+          still deciding what happens next, on its own slow clock, inside the episode. That is a controller with a
+          richer action space.
+        </p>
+
+        <p>
+          In GPT6-dex-physical-retarget the code becomes a thing with a life of its own. Once <code>simulate.py</code>
+          exists, the search scripts run it dozens of times unattended, each run is scored by a validator the agent
+          also wrote, and the agent comes back only to read the scores and edit the program. The shape is the
+          (optimizer, artifact, evaluator) triple that <a href="https://arxiv.org/abs/2310.12931">Eureka</a> [8]
+          introduced with a reward function as the artifact and RL as the inner optimizer, and that
+          <a href="https://arxiv.org/abs/2209.07753">Code as Policies</a> [6] introduced one-shot with no inner
+          optimizer at all. Here the artifact is a controller plus a parameter file and the inner optimizer is a
+          hand-rolled parameter sweep. The distinguishing fact is that the model faces a script and a traceback, never
+          the world, and what gets shipped is the script.
+        </p>
+
+        <p>
+          A concrete symptom of the difference: the two archived rollouts are entirely reproducible without any model
+          in the environment. We re-ran the shipped controllers from a config file and recovered the published
+          numbers to within floating-point noise. You cannot do that with a controller-class system; its rollout is
+          a transcript, and re-running it means re-querying the model.
+        </p>
+
+        <h2><span class="sn">4</span>How This Sits Next to Control Authority and the Two Loops</h2>
+
+        <p>
+          An earlier post sorted VLN systems by
+          <a href="/blog/vln-control-authority-taxonomy/">control authority</a>: at inference time, is the loop run
+          by a single policy, by a fixed workflow, or by a model that directs it? That axis describes the loop that
+          runs at deployment. The axis here describes where the model sits relative to that loop's clock, and the two
+          are independent. A programmer's product can be a policy (Eureka trains one) or a workflow (Code as Policies
+          emits one); it is only ever agentic if the model stays in the loop, at which point it has stopped being a
+          programmer. Controllers and supervisors, by contrast, are always agentic in the control-authority sense,
+          because the model is choosing what happens next.
+        </p>
+
+        <p>
+          The <a href="/blog/rollout-loop-vs-agent-loop/">rollout-loop versus agent-loop</a> vocabulary maps onto the
+          same picture from the other side. A controller nests the agent loop inside the rollout loop: one model turn
+          per environment step, the world waiting. A supervisor runs the two concurrently, or nests them at a coarser
+          grain. A programmer inverts the nesting: whole rollouts sit inside a single agent turn, as tool calls that
+          return a score. All three are legitimate couplings. The point of naming them is that a system description
+          should say which one it uses before it reports a success rate.
+        </p>
+
+        <h2><span class="sn">5</span>Why the Name Changes How to Read the Number</h2>
+
+        <p>
+          The three classes fail for different reasons, and that is the practical reason to keep them apart. When a
+          controller fails, the fault is in the model's real-time perception and spatial reasoning; Claude Plays
+          Robotics reads exactly that way, with progress across model generations landing mostly on the higher
+          interfaces. When a programmer's product fails, the fault is in the artifact. A better model may write a
+          better artifact next time, but the deployed one does not improve by itself, because the model is not there.
+        </p>
+
+        <p>
+          The reproduction of GPT6-dex-physical-retarget made this concrete. The published rice-serving rollout is a
+          verified success by the archive's own checks: the bowl is carried, the spoon is served and returned, and
+          removing hand-object contact makes the task fail, so the transport is causal. Perturb one coordinate of the
+          initial left-hand pose by 10<sup>-9</sup> radians and the same controller never picks the bowl up. The
+          controller is a trajectory replay with a tightly clipped correction term, and the parameter search found a
+          point at which that replay happens to work, not a neighbourhood. That is a statement about the artifact's
+          robustness. It says nothing about the model's ability to control a hand, because the model never did.
+        </p>
+
+        <p>
+          The corollary is that controller results and programmer results do not belong in the same success-rate
+          table. One measures a model acting under a clock; the other measures a model's ability to produce, offline,
+          a program that survives an evaluator. Both are worth measuring. Averaging them measures nothing.
+        </p>
+
+        <h2><span class="sn">6</span>Position</h2>
+
+        <blockquote>
+          Name the system by where the model's output lands. <strong>Controller</strong>: the output is the action and
+          the model's frequency is the action rate. <strong>Supervisor</strong>: the output steers a policy that is
+          already running, at a rate far below the action rate. <strong>Programmer</strong>: the output is a persistent
+          artifact, the model's run-time frequency is zero, and what is being evaluated is the artifact. Writing code
+          does not by itself make a programmer; leaving the loop does. A result reported without this label cannot be
+          read, because the same number means a different thing in each class.
+        </blockquote>
+
+        <details class="fold"><summary>References ([1]&ndash;[8])</summary><div class="fold__body">
+        <div class="refs">
+          <p class="refs__item"><span class="refs__n">[1]</span> S. Berman, M. Ilie, J. Deng, and D. Freeman, "Claude Plays Robotics: How Claude performs on robotics tasks," Anthropic Frontier Red Team, 2026. <a href="https://www.anthropic.com/research/claude-plays-robotics">anthropic.com/research/claude-plays-robotics</a>.</p>
+          <p class="refs__item"><span class="refs__n">[2]</span> L. Guo, "GPT6-dex-physical-retarget: Codex-session archives of video-to-physics retargeting on Wuji dexterous hands," GitHub repository, 2026. <a href="https://github.com/lingxiao-guo/GPT6-dex-physical-retarget">github.com/lingxiao-guo/GPT6-dex-physical-retarget</a>.</p>
+          <p class="refs__item"><span class="refs__n">[3]</span> S. Yao et al., "ReAct: Synergizing reasoning and acting in language models," in <em>Proc. Int. Conf. Learn. Representations (ICLR)</em>, 2023. arXiv:<a href="https://arxiv.org/abs/2210.03629">2210.03629</a>.</p>
+          <p class="refs__item"><span class="refs__n">[4]</span> M. Ahn et al., "Do as I can, not as I say: Grounding language in robotic affordances," in <em>Proc. Conf. Robot Learn. (CoRL)</em>, 2022. arXiv:<a href="https://arxiv.org/abs/2204.01691">2204.01691</a>.</p>
+          <p class="refs__item"><span class="refs__n">[5]</span> W. Huang et al., "Inner Monologue: Embodied reasoning through planning with language models," in <em>Proc. Conf. Robot Learn. (CoRL)</em>, 2022. arXiv:<a href="https://arxiv.org/abs/2207.05608">2207.05608</a>.</p>
+          <p class="refs__item"><span class="refs__n">[6]</span> J. Liang et al., "Code as Policies: Language model programs for embodied control," in <em>Proc. IEEE Int. Conf. Robot. Autom. (ICRA)</em>, 2023. arXiv:<a href="https://arxiv.org/abs/2209.07753">2209.07753</a>.</p>
+          <p class="refs__item"><span class="refs__n">[7]</span> G. Wang et al., "Voyager: An open-ended embodied agent with large language models," 2023. arXiv:<a href="https://arxiv.org/abs/2305.16291">2305.16291</a>.</p>
+          <p class="refs__item"><span class="refs__n">[8]</span> Y. J. Ma et al., "Eureka: Human-level reward design via coding large language models," in <em>Proc. Int. Conf. Learn. Representations (ICLR)</em>, 2024. arXiv:<a href="https://arxiv.org/abs/2310.12931">2310.12931</a>.</p>
+        </div>
+        </div></details>
+
+      </div>
+    </article>
+
+    <footer class="footer">&copy; Jian Zhou</footer>
+  </main>
+  <script src="/_edit/inline-edit.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>A Loop Is Not an Agent: Workflow vs. Agentic for Embodied Systems — Jian Zhou</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root{
+      --bg:#fdfdfb;--ink:#1b1d21;--muted:#6b7280;--faint:#9aa1ab;
+      --line:#e6e7e3;--line-soft:#eeefea;--accent:#2f6f5e;--accent-soft:#eef4f1;
+      --code-bg:#f3f4f0;
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);
+      font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      font-size:17px;line-height:1.72;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    .container{max-width:960px;margin:0 auto;padding:0 26px}
+
+    .tabs{display:flex;gap:26px;padding:30px 0 0;font-size:14px}
+    .tabs__link{color:var(--muted);text-decoration:none;letter-spacing:.01em;
+      padding-bottom:3px;border-bottom:1.5px solid transparent;transition:color .15s}
+    .tabs__link:hover{color:var(--ink)}
+    .tabs__link.is-active{color:var(--ink);border-bottom-color:var(--accent)}
+
+    .post-page__header{padding:54px 0 8px}
+    .post-page__date{margin:0 0 14px;font-family:'JetBrains Mono',monospace;font-size:13px;
+      letter-spacing:.06em;color:var(--faint)}
+    .post-page__title{margin:0;font-size:clamp(28px,4.6vw,40px);font-weight:700;
+      letter-spacing:-.022em;line-height:1.16}
+
+    .prose{padding:14px 0 8px}
+    .prose p{margin:0 0 1.35em}
+    .prose strong{font-weight:600;color:#15171a}
+    .prose em{font-style:italic;color:#33363b}
+    .prose a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cfe0d9}
+    .prose a:hover{border-bottom-color:var(--accent)}
+    .prose ul,.prose ol{margin:0 0 1.35em;padding-left:1.4em}
+    .prose li{margin:0 0 .45em}
+
+    .lede{font-size:18.5px;line-height:1.6;color:#34383d;margin:6px 0 0;padding-bottom:6px}
+    .lede em{color:#1d2b26;font-style:normal;font-weight:600}
+
+    .prose h2{font-size:clamp(21px,3vw,26px);font-weight:700;letter-spacing:-.012em;line-height:1.25;
+      margin:1.5em 0 .15em;padding-top:1.4em;border-top:1px solid var(--line)}
+    .prose h2 .sn{color:var(--accent);font-weight:700;margin-right:.55em}
+
+    code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:var(--code-bg);
+      border-radius:4px;padding:.1em .4em;color:#2c2f34;border:1px solid #e8e9e4}
+
+    /* hand-drawn SVG figures — the argument lives here */
+    svg.fig{width:100%;height:auto;max-width:780px;display:block;margin:2em auto}
+    .fig text{font-family:'Inter',system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+    .fig .t{font-weight:600}
+    .fig .dim{fill:var(--muted);font-size:11.5px}
+    .fig .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;fill:#4b5058}
+    .fig .box{fill:#ffffff;stroke:#c9cbc4;stroke-width:1.2}
+    .fig .accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+    .fig .at{fill:var(--accent);font-weight:600}
+    .fig .ghost{fill:none;stroke:#c9cbc4;stroke-width:1.1;stroke-dasharray:5 4}
+    .fig .ghostA{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:5 4}
+    .fig .edge{stroke:#8b9096;stroke-width:1.4;fill:none;marker-end:url(#bl-m)}
+    .fig .edgeA{stroke:var(--accent);stroke-width:1.6;fill:none;marker-end:url(#bl-a)}
+    .fig .edgeAd{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:6 5;marker-end:url(#bl-a)}
+    svg.fig--wide{max-width:none;width:100%;margin:1.6em 0 1.2em}
+    .fig--wide text{font-size:14px}
+    .fig--wide .dim{font-size:12.5px}
+    .fig--wide .mono{font-size:12.5px}
+    .fig--wide .t{font-size:14.5px}
+
+    .table-wrap{overflow-x:auto;margin:1.6em 0;-webkit-overflow-scrolling:touch;
+      border:1px solid var(--line);border-radius:8px}
+    table{width:100%;min-width:560px;border-collapse:collapse;font-size:13.5px;line-height:1.55;background:#fff}
+    thead th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.02em;color:var(--muted);
+      background:#fafaf7;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:bottom}
+    tbody td{padding:12px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover{background:#fafaf8}
+    td:first-child{font-weight:600;color:#202327;min-width:135px}
+    td+td{border-left:1px solid var(--line-soft);color:#41454b}
+    table strong{font-weight:600;color:#1d2b26}
+    .v-w{color:#4a3aa7;font-weight:600}
+    .v-a{color:var(--accent);font-weight:600}
+
+    blockquote{margin:2.2em 0;padding:18px 22px;background:var(--accent-soft);border-left:3px solid var(--accent);
+      border-radius:0 6px 6px 0;font-size:16.5px;line-height:1.66;color:#2c3a35}
+    blockquote strong{color:#1d2b26}
+
+    details.fold{margin:1.1em 0 1.8em;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
+    details.fold summary{cursor:pointer;padding:10px 16px;font-size:13.5px;color:var(--muted);
+      font-weight:500;user-select:none;list-style-position:inside}
+    details.fold summary:hover{color:var(--ink)}
+    details.fold[open] summary{border-bottom:1px solid var(--line-soft)}
+    details.fold .fold__body{padding:12px 18px 2px;font-size:15px;line-height:1.66;color:#41454b}
+
+    .refs{margin-top:10px}
+    .refs__item{position:relative;padding-left:2.9em;margin:0 0 .7em;font-size:14px;line-height:1.62;color:#41454b}
+    .refs__n{position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--faint)}
+    .refs__item em{font-style:italic;color:#5c6066}
+    .refs a{color:var(--accent);border-bottom:1px solid #cfe0d9}
+
+    .footer{margin-top:48px;padding:26px 0 60px;border-top:1px solid var(--line);
+      font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+
+    @media(max-width:600px){
+      body{font-size:16px}
+      table{font-size:13px}
+      thead th,tbody td{padding:10px 11px}
+    }
+  </style>
+  <script src="/assets/analytics.js"></script>
+</head>
+
+<body>
+  <main class="container">
+    <nav class="tabs">
+      <a class="tabs__link" href="/">Home</a>
+      <a class="tabs__link is-active" href="/#blog">Blog</a>
+    </nav>
+
+    <article class="post-page">
+      <header class="post-page__header">
+        <p class="post-page__date">2026-10-06</p>
+        <h1 class="post-page__title">A Loop Is Not an Agent: Workflow vs. Agentic for Embodied Systems</h1>
+      </header>
+
+      <div class="prose">
+
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <marker id="bl-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9096"/></marker>
+          <marker id="bl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/></marker>
+        </defs></svg>
+
+        <p class="lede">
+          Anthropic's <a href="https://www.anthropic.com/research/building-effective-agents">Building effective
+          agents</a> [1] draws the line that this field has mostly adopted: a <em>workflow</em> orchestrates LLMs and
+          tools through predefined code paths; an <em>agent</em> is an LLM that dynamically directs its own process
+          and tool usage. For text and code agents the line is easy to see, because the loop itself is the tell. For
+          embodied systems it is not, and the reason is structural: <em>every embodied system already has a loop</em>
+          — the rollout loop, which embodiment imposes before any model is involved. Put a VLM inside it and you get
+          "an LLM in a loop with environmental feedback", a sentence that describes a thin robot controller and Claude
+          Code equally well and separates nothing. The embodied version of the test has to look for a <em>second</em>
+          loop.
+        </p>
+
+        <h2><span class="sn">1</span>The Line, as Anthropic Drew It</h2>
+
+        <p>
+          The post [1] defines the two words by who holds control flow. <strong>Workflows</strong> "are systems where
+          LLMs and tools are orchestrated through predefined code paths." <strong>Agents</strong> "are systems where
+          LLMs dynamically direct their own processes and tool usage, maintaining control over how they accomplish
+          tasks." It then lists five workflow patterns — prompt chaining, routing, parallelization,
+          orchestrator-workers, evaluator-optimizer — and describes agents as "typically just LLMs using tools based on
+          environmental feedback in a loop."
+        </p>
+
+        <p>
+          Two details in that text matter for what follows. First, one of the five <em>workflow</em> patterns is a
+          loop: evaluator-optimizer generates, evaluates, and regenerates until the evaluator passes. A loop with
+          feedback is explicitly a workflow when code owns the loop and the model fills a node in it. So "loop" was
+          never the criterion, even in the original. Second, the agent definition rests on the word
+          <em>processes</em>: the model directs what happens next — which tool, whether to look again, when to stop.
+          The feedback loop is how an agent usually looks, not what makes it one.
+        </p>
+
+        <p>
+          For coding agents the distinction is still easy to apply, because a workflow with no loop and an agent
+          with one look different on the page. Nobody mistakes a prompt chain for Claude Code. The shortcut "if it
+          loops over tool results, it's an agent" works in that world because the loop is optional there, and
+          choosing to have one is already a design decision about who directs the process.
+        </p>
+
+        <h2><span class="sn">2</span>Why Embodiment Breaks the Shortcut</h2>
+
+        <p>
+          An embodied system does not choose to have a loop. An
+          <a href="/blog/rollout-loop-vs-agent-loop/">earlier post</a> [2] named the two loops that can appear in such
+          a system: the <strong>rollout loop</strong> runs on the environment's clock — observe, act,
+          <code>env.step</code>, repeat until the episode ends — and exists whether the body is a scripted controller,
+          a frozen VLA, or an LLM; the <strong>agent loop</strong> runs on the reasoner's clock — reason, call a tool,
+          read the result — and is the loop ReAct [3] made canonical. Embodiment imposes the first. Only a design
+          decision adds the second.
+        </p>
+
+        <p>
+          This is exactly why Anthropic's agent sentence stops discriminating. Take a frozen VLM, give it the camera
+          images every step, have it emit one motion command per step, execute, repeat. That system is "an LLM using a
+          tool based on environmental feedback in a loop" word for word. It is also, structurally, the
+          evaluator-optimizer shape: code owns the loop, the model is a node that produces a value, and the next thing
+          that happens is the same thing that always happens — execute, re-observe, ask again. The model's output
+          changes where the arm goes. It does not change what the program does next.
+        </p>
+
+        <p>
+          There is a second agentic shape, and it is the one general-purpose agents fall into by default. Instead of
+          a harness that calls the model once per turn and executes whatever it returns, the agent's own loop is the
+          outer loop, and <code>observe()</code> and <code>act()</code> are two tools in its toolbox — alongside the
+          shell, the file system, or nothing else at all. The environment's clock advances only inside
+          <code>act()</code>; nothing outside the agent decides when that happens. It is exactly the interface of the Minimal-Interface Probe [19]: two functions, no navigation machinery, the
+          agent decides when to look and when to move.
+        </p>
+
+        <p>
+          Call the two shapes <strong>agent-in-rollout</strong> — an agent loop inside the rollout loop — and
+          <strong>rollout-in-agent</strong> — the rollout's components, observe and act, as tools of the agent loop.
+          The names mirror each other because the shapes do: the same two loops, nested the other way round.
+        </p>
+
+        <svg class="fig fig--wide" viewBox="0 0 1140 540" role="img" aria-label="Three panels side by side. Left, workflow: a dashed grey frame labelled 'loop owned by code' containing observe, a shaded model box emitting an action, and act/env.step with a loop-back arrow; notes say exactly one model turn per environment step, the turn is always an action, the stop is consumed by a checker or budget. Middle, agentic (i) agent-in-rollout: the same outer frame, but between observe and act sits an accent-coloured dashed frame labelled 'agent loop, owned by the model' containing reason, query/look/write, read result with its own loop-back; notes say zero to N turns per environment step decided by the model, some turns do not step the world, the model's stop ends the loop. Right, agentic (ii) rollout-in-agent: one accent-coloured dashed frame labelled 'agent loop, owned by the model' containing reason, call a tool, read result, with white tool boxes beside them: observe(), act() with env.step attached, and measure/read/write; notes say turns per environment step are free, the environment's clock ticks only inside act, there is no code-owned loop around the model, only an episode wrapper.">
+
+          <!-- panel A: workflow -->
+          <text x="22" y="22" class="t">workflow — a rollout loop with a model in the body</text>
+          <rect x="20" y="36" width="360" height="440" rx="8" class="ghost"/>
+          <text x="32" y="56" class="dim">loop owned by code · the environment's clock</text>
+          <rect x="60" y="74" width="130" height="30" rx="6" class="box"/>
+          <text x="125" y="94" text-anchor="middle">observe</text>
+          <path class="edge" d="M125,104 V124"/>
+          <rect x="60" y="126" width="130" height="30" rx="6" class="accent"/>
+          <text x="125" y="146" text-anchor="middle" class="at">model → action</text>
+          <path class="edge" d="M125,156 V176"/>
+          <rect x="60" y="178" width="130" height="30" rx="6" class="box"/>
+          <text x="125" y="198" text-anchor="middle">act · env.step</text>
+          <path class="edge" d="M190,193 H214 V89 H192"/>
+          <text x="226" y="146" class="dim">next tick,</text>
+          <text x="226" y="163" class="dim">same route,</text>
+          <text x="226" y="180" class="dim">always</text>
+
+          <text x="40" y="250" class="mono">turns / env.step = 1</text>
+          <text x="40" y="268" class="dim">fixed by code, or one every K steps</text>
+          <text x="40" y="300" class="mono">turn ⇒ action, always</text>
+          <text x="40" y="318" class="dim">no turn that only looks, asks or thinks</text>
+          <text x="40" y="350" class="mono">stop: checker · step budget</text>
+          <text x="40" y="368" class="dim">a "done" the code may ignore</text>
+          <text x="40" y="408" class="dim">RoboDawn · SmartWay · SayCan</text>
+          <text x="40" y="426" class="dim">VoxPoser (one turn per subtask)</text>
+          <text x="40" y="456" class="dim">the model changes where the arm goes, not</text>
+          <text x="40" y="472" class="dim">what the program does next</text>
+
+          <!-- panel B: agentic (i) agent-in-rollout -->
+          <text x="412" y="22" class="t">agentic (i) · agent-in-rollout</text>
+          <rect x="410" y="36" width="360" height="440" rx="8" class="ghost"/>
+          <text x="422" y="56" class="dim">an agent loop inside the rollout loop · outer loop still code's</text>
+          <rect x="450" y="72" width="130" height="26" rx="6" class="box"/>
+          <text x="515" y="90" text-anchor="middle">observe</text>
+          <path class="edge" d="M515,98 V110"/>
+
+          <rect x="430" y="112" width="200" height="116" rx="8" class="ghostA"/>
+          <text x="440" y="128" class="at" font-size="12">agent loop · the model's clock</text>
+          <rect x="455" y="136" width="130" height="24" rx="5" class="accent"/>
+          <text x="520" y="152" text-anchor="middle" class="at" font-size="13">reason</text>
+          <path class="edgeA" d="M520,160 V168"/>
+          <rect x="455" y="170" width="130" height="24" rx="5" class="accent"/>
+          <text x="520" y="186" text-anchor="middle" class="at" font-size="13">query · look · write</text>
+          <path class="edgeA" d="M520,194 V202"/>
+          <rect x="455" y="204" width="130" height="22" rx="5" class="accent"/>
+          <text x="520" y="219" text-anchor="middle" class="at" font-size="13">read result</text>
+          <path class="edgeAd" d="M585,215 H600 V148 H587"/>
+
+          <path class="edgeA" d="M515,228 V240"/>
+          <rect x="450" y="242" width="130" height="26" rx="6" class="box"/>
+          <text x="515" y="260" text-anchor="middle">act · env.step</text>
+          <path class="edge" d="M580,255 H650 V85 H582"/>
+          <text x="660" y="170" class="dim">next tick</text>
+
+          <text x="430" y="300" class="mono">turns / env.step = 0…N</text>
+          <text x="430" y="318" class="dim">decided by the model, every step</text>
+          <text x="430" y="350" class="mono">a turn need not step the world</text>
+          <text x="430" y="368" class="dim">it can measure, re-look, read memory, write</text>
+          <text x="430" y="400" class="mono">stop: the model's</text>
+          <text x="430" y="418" class="dim">ends a loop it could have continued</text>
+          <text x="430" y="456" class="dim">K1 · Thea · PyRUA-Lean · World Action Agent</text>
+
+          <!-- panel C: agentic (ii) rollout-in-agent -->
+          <text x="802" y="22" class="t">agentic (ii) · rollout-in-agent</text>
+          <rect x="800" y="36" width="320" height="440" rx="8" class="ghostA"/>
+          <text x="812" y="56" class="at" font-size="12">agent loop · owned by the model · its own clock</text>
+
+          <rect x="822" y="74" width="100" height="26" rx="6" class="accent"/>
+          <text x="872" y="92" text-anchor="middle" class="at" font-size="13">reason</text>
+          <path class="edgeA" d="M872,100 V114"/>
+          <rect x="822" y="116" width="100" height="26" rx="6" class="accent"/>
+          <text x="872" y="134" text-anchor="middle" class="at" font-size="13">call a tool</text>
+          <path class="edgeA" d="M872,142 V156"/>
+          <rect x="822" y="158" width="100" height="26" rx="6" class="accent"/>
+          <text x="872" y="176" text-anchor="middle" class="at" font-size="13">read result</text>
+          <path class="edgeAd" d="M822,171 H810 V87 H820"/>
+
+          <path class="edgeA" d="M922,129 H950 V87 H962"/>
+          <path class="edgeA" d="M922,129 H962"/>
+          <path class="edgeA" d="M922,129 H950 V171 H962"/>
+
+          <rect x="964" y="74" width="134" height="26" rx="6" class="box"/>
+          <text x="1031" y="92" text-anchor="middle" class="mono">observe()</text>
+          <rect x="964" y="116" width="74" height="26" rx="6" class="box"/>
+          <text x="1001" y="134" text-anchor="middle" class="mono">act(cmd)</text>
+          <path class="edge" d="M1038,129 H1046"/>
+          <rect x="1048" y="116" width="58" height="26" rx="6" class="box"/>
+          <text x="1077" y="134" text-anchor="middle" class="mono" font-size="10.5">env.step</text>
+          <rect x="964" y="158" width="134" height="26" rx="6" class="box"/>
+          <text x="1031" y="176" text-anchor="middle" class="mono" font-size="11">measure · read · …</text>
+          <path class="edge" d="M1031,184 V200 H936 V171 H924"/>
+
+          <text x="822" y="250" class="mono">turns / env.step = free</text>
+          <text x="822" y="268" class="dim">one per act() the agent chooses to call</text>
+          <text x="822" y="300" class="mono">observe() looks · no env.step</text>
+          <text x="822" y="318" class="dim">act() is the only tool that moves the clock</text>
+          <text x="822" y="350" class="mono">no outer loop by code</text>
+          <text x="822" y="368" class="dim">the wrapper only resets, budgets, grades</text>
+          <text x="822" y="400" class="mono">stop: the agent returns</text>
+          <text x="822" y="438" class="dim">MIP · Agent as Policy · VIA</text>
+          <text x="822" y="456" class="dim">LIBERO-Agent · XLeRobot × Astra</text>
+
+          <text x="570" y="504" text-anchor="middle" class="dim">shaded = the model · dashed frame = who owns that loop's clock · a system is agentic only if a model-owned frame exists</text>
+          <text x="570" y="522" text-anchor="middle" class="dim">right = middle nested the other way round · option count, feedback and the number of outer iterations do not enter the test</text>
+        </svg>
+
+        <p>
+          In the vocabulary of [2], the left panel is coupling 1 with the dial pinned at one turn per step: the
+          agent loop has collapsed to a single node and stopped being a loop. The middle panel is coupling 1 with the
+          dial free: the model decides how many turns to spend before the world moves, and some of those turns do not
+          move it at all. The right panel is coupling 2, the rollout as a tool: the same two loops, nested the other
+          way round. The distinction between the left panel and the other two is not how often the model is called.
+          It is whether a loop exists whose iteration count and iteration content are the model's to set.
+        </p>
+
+        <p>
+          Both shapes pass the test for the same reason — the model's output names the next operation, and the number
+          of turns before the world moves is the model's to choose — and differ in who owns the outer clock. In
+          agent-in-rollout a harness still drives the episode: it calls the model, executes the one tool it returns,
+          and loops; K1 and Thea are built this way. In rollout-in-agent the harness is reduced to an episode wrapper —
+          reset, step budget, grading — and the agent drives everything in between; an unmodified Codex or Claude Code
+          session with <code>frames</code> and <code>move_ee</code> as tools is this shape with no further engineering.
+          The test does not distinguish them. A system description should, because the two spend their budgets
+          differently and fail in different places: agent-in-rollout fails when the harness's turn structure does not
+          fit the task, rollout-in-agent fails when the agent forgets to look.
+        </p>
+
+        <h2><span class="sn">3</span>The Test: Does the Model's Output Change What the Program Does Next?</h2>
+
+        <p>
+          Anthropic's definition, read against an embodied system, reduces to one question: <strong>can the model's
+          output change what the program does next</strong> — or only what value the next, already-scheduled step
+          consumes? Three checks make it operational.
+        </p>
+
+        <ol>
+          <li>
+            <strong>Count the turns per environment step.</strong> If the answer is a constant — one turn per step, one
+            per <em>K</em> steps, one per skill boundary — code set it, and the model is the body of a rollout loop.
+            If the model can take a turn that does <em>not</em> step the world — call a perception tool, request another
+            view, read its own history, write a helper — and decides how many such turns to take before acting, an
+            agent loop exists.
+          </li>
+          <li>
+            <strong>Ask what the output is consumed as.</strong> An action, a waypoint, a skill name, a subgoal, a
+            score, a plan — these are values poured into a slot the pipeline was going to fill anyway; the pipeline
+            runs identically for any other value. The name of the next operation — <code>measure_depth</code> rather
+            than <code>move</code>, <code>get_image</code> rather than <code>pick_up</code> — is control flow.
+            A flag the model produces but code consumes is still a value: a <code>done</code> that a success checker
+            overrides, a confidence that a threshold turns into "ask the human", a plan string the harness never reads.
+          </li>
+          <li>
+            <strong>Ask who ends the loop.</strong> Episode success as judged by the environment, a step budget, a
+            checker that keeps the episode running after the model said stop — the loop is code's. A stop that
+            terminates a loop nothing else would have ended is the model's.
+          </li>
+        </ol>
+
+        <p>
+          Three things that <em>feel</em> like agency do not enter the test. The size of the action vocabulary: a model
+          choosing among two options each turn in a loop it owns is an agent; a model choosing among a thousand
+          skills at a node code scheduled is not. Environmental feedback: the workflow in the left panel gets fresh
+          images every step too. Multiple model calls per step: a scripted multi-expert discussion before every move
+          (the DiscussNav [4] shape) spends many turns per step, all of them scheduled by code — the count is high and
+          the model's share of it is zero.
+        </p>
+
+        <h2><span class="sn">4</span>The Test on Real Systems</h2>
+
+        <p>
+          Every row below is a reading of released code or a paper's stated loop, not of its architecture figure.
+          Verdicts: <span class="v-w">W</span> = workflow, <span class="v-a">A</span> = agentic.
+        </p>
+
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>System</th><th>Turns per env.step</th><th>Output consumed as</th><th>Who ends the loop</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>RoboDawn [5]</td>
+                <td>Exactly 1. Harness renders four annotated views, the VLM returns 1–4 discrete commands, cuRobo executes each to rest, repeat; 45-turn budget.</td>
+                <td>Commands poured into a fixed grammar (<code>right move z -5</code>). <code>wait</code> buys the same four images again, never a different observation.</td>
+                <td>The checker. A model <code>done</code> gets "NOT finished" until the checker agrees; success ends the episode without asking.</td>
+                <td class="v-w">W</td></tr>
+            <tr><td>SmartWay [6] · MapGPT [7]</td>
+                <td>1. Panorama → waypoint predictor → prompt → the MLLM picks one candidate (or backtracks) → move.</td>
+                <td>A choice among candidates the predictor supplied. The perception–map–prompt pipeline runs the same way for any choice.</td>
+                <td>The model's stop is one of the candidates, handled by the same loop.</td>
+                <td class="v-w">W</td></tr>
+            <tr><td>SayCan [8] · Inner Monologue [9]</td>
+                <td>1 per skill boundary. Score the skill menu, execute the argmax skill, re-score.</td>
+                <td>A skill name. Inner Monologue adds "ask a human" and "done" as two more menu entries.</td>
+                <td>Code: the loop re-asks after every skill until the model emits the terminal entry or the budget runs out.</td>
+                <td class="v-w">W</td></tr>
+            <tr><td>VoxPoser [10] · Code as Policies [11]</td>
+                <td>1 per subtask, or 1 per task. The LLM writes a value map or a program; an optimizer or interpreter executes the whole trajectory.</td>
+                <td>Code — a persistent artifact handed to an executor. The model is absent while it runs.</td>
+                <td>The executor. Re-planning happens at a node code scheduled.</td>
+                <td class="v-w">W</td></tr>
+            <tr><td>Robo-Harness K1 [12]</td>
+                <td>0…N, mean 34.9 calls per episode against a 400-call budget. The paper writes the action space as U<sub>reason</sub> ∪ U<sub>act</sub>; reasoning calls leave the state unchanged. Agent-in-rollout: a harness drives the turn loop.</td>
+                <td>The name of the next tool: <code>find_regions</code>, <code>measure_depth</code>, <code>grasp_candidates</code>, <code>read_history</code>, or a bounded motion.</td>
+                <td>The model's <code>done</code> triggers the success check; the loop continues only through its choices.</td>
+                <td class="v-a">A</td></tr>
+            <tr><td>Thea [13]</td>
+                <td>0…N. One tool call per turn from a table that mixes navigation, manipulation policies, <code>tilt_head</code>, <code>get_image</code>, <code>get_object_relations</code>, <code>query_user</code>. Agent-in-rollout.</td>
+                <td>The name of the subsystem that runs next. Only the post-hook evaluator is forced by the harness.</td>
+                <td>The model, subject to the evaluator's exit codes.</td>
+                <td class="v-a">A</td></tr>
+            <tr><td>Agent as Policy [14] · VIA [15] · PyRUA-Lean [16]</td>
+                <td>0…N. An unmodified coding agent (Codex, Claude Code) or a persistent Python cell decides when to take a frame, when to compute, when to send a command — 40–84 tool calls per VIA episode, 8.7 LLM calls per solved PyRUA-Lean episode. Rollout-in-agent for Agent as Policy and VIA; PyRUA-Lean is agent-in-rollout with code cells as turns.</td>
+                <td>Tool names and code. <code>frames</code> and <code>robo.show()</code> are turns that look without acting.</td>
+                <td>The agent.</td>
+                <td class="v-a">A</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>
+          Applied to the 89 manipulation papers in our running review, the test moved 17 of the 33 systems previously
+          filed as agentic into workflow. Every system that stayed has a turn type that does not step the world —
+          a perception query, a memory read, a code cell that only prints. Every system that moved has exactly one
+          turn type, and it is "act".
+        </p>
+
+        <h2><span class="sn">5</span>How This Sits Next to Two Earlier Posts</h2>
+
+        <p>
+          The <a href="/blog/vln-control-authority-taxonomy/">control-authority taxonomy</a> [17] used the same
+          Anthropic line and already stated the test's core — dynamic control flow, not dynamic content — and placed
+          SmartWay and MapGPT in the workflow column for the right reason: a fixed perception–prompt–execute pipeline
+          in which the model fills a slot. Nothing above changes that. What the embodied setting adds is a reason the
+          shortcut around the test fails — the loop is free — and a concrete way to apply the test without being fooled
+          by it: look for the second clock.
+        </p>
+
+        <p>
+          The <a href="/blog/model-on-the-control-clock/">controller–supervisor–programmer</a> post [18] said that
+          controllers and supervisors "are always agentic in the control-authority sense, because the model is
+          choosing what happens next." That sentence conflated choosing the <em>action</em> with choosing the
+          <em>process</em>, and this post withdraws it. A controller whose every turn is an action, taken on a clock
+          code set, is the body of the rollout loop — a workflow in the sense of [1]. It becomes agentic when, and only
+          when, it also owns an agent loop: when it can spend turns that do not touch the actuator and decide when the
+          acting turn comes. The three control-clock classes themselves still stand; they describe where the output
+          lands, and that axis was always declared independent of this one.
+        </p>
+
+        <h2><span class="sn">6</span>Position</h2>
+
+        <blockquote>
+          For embodied systems, "an LLM in a loop with environmental feedback" is the description of a
+          <strong>workflow</strong> as often as of an agent, because embodiment supplies the loop for free. Keep
+          Anthropic's line — code paths versus a model directing its own process — and apply it by looking for a
+          <strong>second loop</strong>: one on the model's clock, whose turn count per environment step the model sets
+          and some of whose turns do not step the world. If every model turn is an action and the next thing the
+          program does is fixed, the model is the body of a rollout loop and the system is a workflow, however many
+          times it iterates and however many options the model picks among. If the model can look, measure, read or
+          write before it acts, and decides when to act, it owns an agent loop and the system is agentic. Report the
+          turns-per-step dial with the success rate; the number cannot be read without it.
+        </blockquote>
+
+        <details class="fold"><summary>References ([1]&ndash;[19])</summary><div class="fold__body">
+        <div class="refs">
+          <p class="refs__item"><span class="refs__n">[1]</span> Anthropic, "Building effective agents," Dec. 2024. <a href="https://www.anthropic.com/research/building-effective-agents">anthropic.com/research/building-effective-agents</a>.</p>
+          <p class="refs__item"><span class="refs__n">[2]</span> J. Zhou, "Rollout loop vs. agent loop: Naming the two clocks of an embodied agent," 2026. <a href="/blog/rollout-loop-vs-agent-loop/">this blog</a>.</p>
+          <p class="refs__item"><span class="refs__n">[3]</span> S. Yao et al., "ReAct: Synergizing reasoning and acting in language models," in <em>Proc. Int. Conf. Learn. Representations (ICLR)</em>, 2023. arXiv:<a href="https://arxiv.org/abs/2210.03629">2210.03629</a>.</p>
+          <p class="refs__item"><span class="refs__n">[4]</span> "Discuss before moving: Visual language navigation via multi-expert discussions," in <em>Proc. IEEE Int. Conf. Robot. Autom. (ICRA)</em>, 2024. arXiv:<a href="https://arxiv.org/abs/2309.11382">2309.11382</a>.</p>
+          <p class="refs__item"><span class="refs__n">[5]</span> "RoboDawn: Transferring the intelligence of VLMs to robotic control," 2026. arXiv:<a href="https://arxiv.org/abs/2609.22966">2609.22966</a>.</p>
+          <p class="refs__item"><span class="refs__n">[6]</span> "SmartWay: Enhanced waypoint prediction and backtracking for zero-shot vision-and-language navigation," in <em>Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)</em>, 2025. arXiv:<a href="https://arxiv.org/abs/2503.10069">2503.10069</a>.</p>
+          <p class="refs__item"><span class="refs__n">[7]</span> "MapGPT: Map-guided prompting with adaptive path planning for vision-and-language navigation," in <em>Proc. Annu. Meeting Assoc. Comput. Linguistics (ACL)</em>, 2024. arXiv:<a href="https://arxiv.org/abs/2401.07314">2401.07314</a>.</p>
+          <p class="refs__item"><span class="refs__n">[8]</span> M. Ahn et al., "Do as I can, not as I say: Grounding language in robotic affordances," in <em>Proc. Conf. Robot Learn. (CoRL)</em>, 2022. arXiv:<a href="https://arxiv.org/abs/2204.01691">2204.01691</a>.</p>
+          <p class="refs__item"><span class="refs__n">[9]</span> W. Huang et al., "Inner Monologue: Embodied reasoning through planning with language models," in <em>Proc. Conf. Robot Learn. (CoRL)</em>, 2022. arXiv:<a href="https://arxiv.org/abs/2207.05608">2207.05608</a>.</p>
+          <p class="refs__item"><span class="refs__n">[10]</span> W. Huang et al., "VoxPoser: Composable 3D value maps for robotic manipulation with language models," in <em>Proc. Conf. Robot Learn. (CoRL)</em>, 2023. arXiv:<a href="https://arxiv.org/abs/2307.05973">2307.05973</a>.</p>
+          <p class="refs__item"><span class="refs__n">[11]</span> J. Liang et al., "Code as Policies: Language model programs for embodied control," in <em>Proc. IEEE Int. Conf. Robot. Autom. (ICRA)</em>, 2023. arXiv:<a href="https://arxiv.org/abs/2209.07753">2209.07753</a>.</p>
+          <p class="refs__item"><span class="refs__n">[12]</span> Z. Li et al., "Harnessing robot-use agents via perception augmentation (Robo-Harness K1)," 2026. arXiv:<a href="https://arxiv.org/abs/2609.29389">2609.29389</a>.</p>
+          <p class="refs__item"><span class="refs__n">[13]</span> "Thea: Towards the harness of embodied agents," 2026. arXiv:<a href="https://arxiv.org/abs/2608.11246">2608.11246</a>.</p>
+          <p class="refs__item"><span class="refs__n">[14]</span> "Agent as Policy for robotic manipulation," 2026. arXiv:<a href="https://arxiv.org/abs/2609.12541">2609.12541</a>.</p>
+          <p class="refs__item"><span class="refs__n">[15]</span> "VIA: Visual interface agent for robot control," 2026. arXiv:<a href="https://arxiv.org/abs/2607.11119">2607.11119</a>.</p>
+          <p class="refs__item"><span class="refs__n">[16]</span> "Fewer tokens, better action: GPT-6 Astra robot agents with 14% higher success rate but 65% fewer tokens (PyRUA-Lean)," 2026. arXiv:<a href="https://arxiv.org/abs/2610.01939">2610.01939</a>.</p>
+          <p class="refs__item"><span class="refs__n">[17]</span> J. Zhou, "Who decides what happens next? A control-authority taxonomy of VLN systems," 2026. <a href="/blog/vln-control-authority-taxonomy/">this blog</a>.</p>
+          <p class="refs__item"><span class="refs__n">[18]</span> J. Zhou, "Controller, supervisor, programmer: Where the model sits on the control clock," 2026. <a href="/blog/model-on-the-control-clock/">this blog</a>.</p>
+          <p class="refs__item"><span class="refs__n">[19]</span> "Embodied agents take control: Minimal-interface zero-shot agents rival industrial-scale policies in vision-and-language navigation," 2026. arXiv:<a href="https://arxiv.org/abs/2607.26148">2607.26148</a>.</p>
+        </div>
+        </div></details>
+
+      </div>
+    </article>
+
+    <footer class="footer">&copy; Jian Zhou</footer>
+  </main>
+  <script src="/_edit/inline-edit.js" defer></script>
+</body>
+</html>
