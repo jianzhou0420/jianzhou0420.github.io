@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Site stats</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="viz-root">
+
+<header class="top">
+  <div>
+    <h1>Site stats</h1>
+    <p class="sub"><span id="site"></span> · from Google Analytics · <span id="updated">loading…</span></p>
+  </div>
+  <div class="ranges" id="ranges" role="group" aria-label="Date range">
+    <button data-range="7d">7 days</button>
+    <button data-range="30d" class="on">30 days</button>
+    <button data-range="90d">90 days</button>
+    <button data-range="all">All</button>
+  </div>
+</header>
+
+<div class="error" id="error" hidden></div>
+
+<section>
+  <h2>Right now</h2>
+  <div class="card live">
+    <div class="live-main">
+      <div class="label">Visitors in the last 30 minutes</div>
+      <div class="hero" id="live-users">–</div>
+      <div class="note" id="live-events"></div>
+    </div>
+    <div class="live-chart">
+      <div class="label">Visitors per minute</div>
+      <div id="live-minutes" class="chart"></div>
+    </div>
+    <div class="live-list">
+      <div class="label">Countries</div>
+      <div id="live-countries" class="mini"></div>
+    </div>
+    <div class="live-list">
+      <div class="label">Pages being read</div>
+      <div id="live-pages" class="mini"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Visitors</h2>
+  <div class="tiles">
+    <div class="card tile"><div class="label">Today</div><div class="value" id="t-today">–</div><div class="note" id="t-today-v"></div></div>
+    <div class="card tile"><div class="label">Last 7 days</div><div class="value" id="t-7">–</div><div class="note" id="t-7-v"></div></div>
+    <div class="card tile"><div class="label">Last 30 days</div><div class="value" id="t-30">–</div><div class="note" id="t-30-v"></div></div>
+    <div class="card tile"><div class="label" id="t-range-label">Selected range</div><div class="value" id="t-range">–</div><div class="note" id="t-range-v"></div></div>
+  </div>
+  <div class="pair">
+    <div class="card">
+      <h3 id="series-visitors-title">Visitors per day</h3>
+      <div id="series-visitors" class="chart"></div>
+    </div>
+    <div class="card">
+      <h3 id="series-views-title">Page views per day</h3>
+      <div id="series-views" class="chart"></div>
+    </div>
+  </div>
+  <p class="caption">A visitor is one browser. A page view is one page opened: one person reading three pages is three views. Today's numbers take a few hours to settle.</p>
+</section>
+
+<section>
+  <h2>Regions</h2>
+  <div class="card map-card">
+    <div id="map" class="chart"></div>
+    <div class="map-legend" id="map-legend"></div>
+  </div>
+  <div class="pair">
+    <div class="card"><h3>Countries <span class="count" id="country-count"></span></h3><div id="countries" class="bars"></div></div>
+    <div class="card"><h3>Cities</h3><div id="cities" class="bars"></div></div>
+  </div>
+  <p class="caption">On the map, a colour nearer the right end of the scale means more visitors; grey means none; a dot is a place too small to have a shape. Google derives the region from the IP address, and cities are approximate. A city that hosts a data centre is mostly programs, not readers.</p>
+</section>
+
+<section>
+  <h2>Pages</h2>
+  <div class="card"><div id="pages" class="bars wide"></div></div>
+  <p class="caption">Ranked by page views; visitors in brackets.</p>
+</section>
+
+<section>
+  <h2>Sources</h2>
+  <div class="card"><div id="sources" class="bars wide"></div></div>
+  <p class="caption">Where visitors came from, ranked by visits. "Direct" covers typed addresses, bookmarks, and links opened from apps such as mail or chat.</p>
+</section>
+
+<section>
+  <h2>Outbound clicks <span class="count" id="outbound-count"></span></h2>
+  <div class="card"><div id="outbound"></div></div>
+  <p class="caption" id="outbound-note"></p>
+</section>
+
+<section>
+  <h2>Devices</h2>
+  <div class="card"><div id="devices"></div></div>
+</section>
+
+<div class="tip" id="tip" hidden></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

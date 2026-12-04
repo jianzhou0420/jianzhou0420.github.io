@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Visitor Analytics for a Static Personal Site — Jian Zhou</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root{
+      --bg:#fdfdfb;--ink:#1b1d21;--muted:#6b7280;--faint:#9aa1ab;
+      --line:#e6e7e3;--line-soft:#eeefea;--accent:#2f6f5e;--accent-soft:#eef4f1;
+      --code-bg:#f3f4f0;
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);
+      font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      font-size:17px;line-height:1.72;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    .container{max-width:960px;margin:0 auto;padding:0 26px}
+
+    .tabs{display:flex;gap:26px;padding:30px 0 0;font-size:14px}
+    .tabs__link{color:var(--muted);text-decoration:none;letter-spacing:.01em;
+      padding-bottom:3px;border-bottom:1.5px solid transparent;transition:color .15s}
+    .tabs__link:hover{color:var(--ink)}
+    .tabs__link.is-active{color:var(--ink);border-bottom-color:var(--accent)}
+
+    .post-page__header{padding:54px 0 8px}
+    .post-page__date{margin:0 0 14px;font-family:'JetBrains Mono',monospace;font-size:13px;
+      letter-spacing:.06em;color:var(--faint)}
+    .post-page__title{margin:0;font-size:clamp(28px,4.6vw,40px);font-weight:700;
+      letter-spacing:-.022em;line-height:1.16}
+    .byline{margin:12px 0 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint)}
+
+    .prose{padding:14px 0 8px}
+    .prose p{margin:0 0 1.2em}
+    .prose strong{font-weight:600;color:#15171a}
+    .prose a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cfe0d9}
+    .prose ul,.prose ol{margin:0 0 1.2em;padding-left:1.4em}
+    .prose li{margin:0 0 .4em}
+
+    .lede{font-size:18.5px;line-height:1.6;color:#34383d;margin:6px 0 0;padding-bottom:6px}
+
+    .prose h2{font-size:clamp(21px,3vw,26px);font-weight:700;letter-spacing:-.012em;line-height:1.25;
+      margin:1.4em 0 .5em;padding-top:1.3em;border-top:1px solid var(--line)}
+    .prose h2 .sn{color:var(--accent);font-weight:700;margin-right:.55em}
+
+    code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:var(--code-bg);
+      border-radius:4px;padding:.1em .4em;color:#2c2f34;border:1px solid #e8e9e4}
+    pre{margin:1em 0 1.2em;padding:14px 16px;background:var(--code-bg);border:1px solid #e8e9e4;border-radius:8px;
+      overflow-x:auto;-webkit-overflow-scrolling:touch;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;color:#2c2f34}
+    pre code{background:none;border:none;padding:0;font-size:inherit}
+
+    /* hand-drawn SVG figures carry the post */
+    svg.fig{width:100%;height:auto;max-width:800px;display:block;margin:1.4em auto .6em}
+    .fig text{font-family:'Inter',system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+    .fig .t{font-weight:600}
+    .fig .dim{fill:var(--muted);font-size:11.5px}
+    .fig .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;fill:#4b5058}
+    .fig .at{fill:var(--accent);font-weight:600}
+    .fig .box{fill:#ffffff;stroke:#c9cbc4;stroke-width:1.2}
+    .fig .accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+    .fig .ghost{fill:none;stroke:#c9cbc4;stroke-width:1.1;stroke-dasharray:5 4}
+    .fig .edge{stroke:#8b9096;stroke-width:1.4;fill:none;marker-end:url(#sa-m)}
+    .fig .edgeA{stroke:var(--accent);stroke-width:1.6;fill:none;marker-end:url(#sa-a)}
+    .fig .split{stroke:#c9cbc4;stroke-width:1.1;stroke-dasharray:5 4}
+    .fig .barA{fill:var(--accent)}
+    .fig .barG{fill:#c3c6bf}
+    .fig .axis{stroke:#c9cbc4;stroke-width:1}
+    .figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    @media(max-width:600px){.figscroll svg.fig{min-width:620px}}
+    .cap{font-size:14px;line-height:1.5;color:#6b7078;text-align:center;max-width:660px;margin:.1em auto 1.4em}
+    .m-only{display:none}
+    @media(max-width:600px){.m-only{display:inline}}
+
+    img.shot{display:block;width:100%;height:auto;margin:1.4em 0 .6em;border:1px solid var(--line);border-radius:8px}
+
+    .table-wrap{overflow-x:auto;margin:1em 0;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
+    table{width:100%;min-width:520px;border-collapse:collapse;font-size:13.5px;line-height:1.55;background:#fff}
+    thead th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.02em;color:var(--muted);
+      background:#fafaf7;padding:9px 12px;border-bottom:1px solid var(--line)}
+    tbody td{padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+    tbody tr:last-child td{border-bottom:none}
+    td:first-child{font-weight:600;color:#202327;white-space:nowrap}
+
+    details.fold{margin:1em 0 1.4em;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
+    details.fold summary{cursor:pointer;padding:10px 16px;font-size:13.5px;color:var(--muted);
+      font-weight:500;user-select:none;list-style-position:inside}
+    details.fold summary:hover{color:var(--ink)}
+    details.fold[open] summary{border-bottom:1px solid var(--line-soft)}
+    details.fold .fold__body{padding:6px 16px 4px;font-size:15px;line-height:1.6;color:#41454b}
+
+    .footer{margin-top:48px;padding:26px 0 60px;border-top:1px solid var(--line);
+      font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+
+    @media(max-width:600px){
+      body{font-size:16px}
+      pre{font-size:12px}
+    }
+  </style>
+  <script src="/assets/analytics.js"></script>
+</head>
+
+<body>
+  <main class="container">
+    <nav class="tabs">
+      <a class="tabs__link" href="/">Home</a>
+      <a class="tabs__link is-active" href="/#blog">Blog</a>
+    </nav>
+
+    <article class="post-page">
+      <header class="post-page__header">
+        <p class="post-page__date">2026-12-04</p>
+        <h1 class="post-page__title">Visitor Analytics for a Static Personal Site</h1>
+        <p class="byline">Jian Zhou · written with Claude, from the session that set it up</p>
+      </header>
+
+      <div class="prose">
+
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <marker id="sa-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9096"/></marker>
+          <marker id="sa-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/></marker>
+        </defs></svg>
+
+        <p class="lede">
+          This site is plain HTML on GitHub Pages, with no server of ours and no access logs. It now counts its
+          visitors, leaves me out of the count, records outbound clicks, and shows everything on one private page.
+          First what that looks like, then how it works, and at the end the code to copy.
+        </p>
+
+        <h2><span class="sn">1</span>What I can see now</h2>
+
+        <p>One page, opened from my own network. It reads Google Analytics 4 (GA4) and draws seven blocks.</p>
+
+        <img class="shot" src="/blog/static-site-analytics/dashboard.png" alt="The top of the page: a realtime block with visitors in the last 30 minutes, four tiles with visitor counts for today, 7 days, 30 days and the selected range, two line charts of visitors and page views per day, and a world map shaded by visitors per country." width="1770" height="2151" loading="lazy">
+        <p class="cap">The top half of the page, 30-day range. Below it: country and city rankings, pages, sources, outbound clicks, devices.</p>
+
+
+        <p>What a visit can and cannot tell you:</p>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 250" role="img" aria-label="What one visit tells you. Known: country, region and city from the IP address; the referring site; pages viewed; outbound links clicked; device, operating system, browser and language. Not known: name or email; organisation or network; anyone with an ad blocker.">
+          <text class="at" x="20" y="28">Known</text>
+          <rect class="accent" x="20" y="42" width="450" height="32" rx="6"/>
+          <text x="34" y="63"><tspan class="t">Where from</tspan><tspan class="dim" dx="10">country, region, city (from the IP; city approximate)</tspan></text>
+          <rect class="accent" x="20" y="82" width="450" height="32" rx="6"/>
+          <text x="34" y="103"><tspan class="t">How they arrived</tspan><tspan class="dim" dx="10">search, Google Scholar, GitHub, a chat app</tspan></text>
+          <rect class="accent" x="20" y="122" width="450" height="32" rx="6"/>
+          <text x="34" y="143"><tspan class="t">What they read</tspan><tspan class="dim" dx="10">views and visitors per page</tspan></text>
+          <rect class="accent" x="20" y="162" width="450" height="32" rx="6"/>
+          <text x="34" y="183"><tspan class="t">What they clicked</tspan><tspan class="dim" dx="10">outbound links, per page and per link</tspan></text>
+          <rect class="accent" x="20" y="202" width="450" height="32" rx="6"/>
+          <text x="34" y="223"><tspan class="t">With what</tspan><tspan class="dim" dx="10">device, operating system, browser, language</tspan></text>
+
+          <text class="t" x="510" y="28" style="fill:#6b7280">Not known</text>
+          <rect class="ghost" x="510" y="42" width="270" height="32" rx="6"/>
+          <text x="524" y="63">Name, email</text>
+          <rect class="ghost" x="510" y="82" width="270" height="32" rx="6"/>
+          <text x="524" y="103">Organisation or network</text>
+          <rect class="ghost" x="510" y="122" width="270" height="32" rx="6"/>
+          <text x="524" y="143">Anyone with an ad blocker</text>
+          <text class="dim" x="510" y="183">Blocked browsers send nothing,</text>
+          <text class="dim" x="510" y="201">so every number is a lower bound.</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>What GA4 reports about a visit, and what no analytics tool can.</p>
+
+        <h2><span class="sn">2</span>What it showed first</h2>
+
+        <p><strong>Two thirds of the recorded page views were mine.</strong> Every local preview of a page had been reporting to the same property.</p>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 130" role="img" aria-label="Of 5,788 page views recorded, 1,906 happened on the public site and 3,882 came from local previews.">
+          <text x="50" y="30"><tspan class="t">1,906</tspan><tspan class="dim" dx="8">on the public site</tspan></text>
+          <text x="284" y="30"><tspan class="t">3,882</tspan><tspan class="dim" dx="8">from local previews (127.0.0.1 and a local network address)</tspan></text>
+          <rect class="barA" x="50" y="42" width="231" height="34"/>
+          <rect class="barG" x="283" y="42" width="467" height="34" rx="4"/>
+          <rect class="barG" x="283" y="42" width="8" height="34"/>
+          <line class="axis" x1="50" y1="90" x2="750" y2="90"/>
+          <text class="dim" x="50" y="110">0</text>
+          <text class="dim" x="750" y="110" text-anchor="end">5,788 page views recorded since 2024-06</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>The host check in the loader stops new ones. GA4 cannot delete events by hostname, so every report filters on <code>hostName</code>.</p>
+
+        <p><strong>The top city was a data centre.</strong> Council Bluffs, Iowa hosts a Google Cloud region. Its 111 "visitors" open one page and leave; 110 of them report an 800×600 screen, the default window of a headless browser.</p>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 170" role="img" aria-label="Visitors located in Council Bluffs compared with everyone else. Bounce rate 99 percent against 65 percent. Average session 2 seconds against 148 seconds. Pages per visitor 1.0 against 2.1.">
+          <text class="t" x="20" y="24">Bounce rate</text>
+          <text class="dim" x="20" y="52">Council Bluffs</text>
+          <rect class="barG" x="20" y="58" width="198" height="14" rx="3"/>
+          <text x="224" y="70">99%</text>
+          <text class="dim" x="20" y="100">everyone else</text>
+          <rect class="barA" x="20" y="106" width="130" height="14" rx="3"/>
+          <text x="156" y="118">65%</text>
+
+          <text class="t" x="290" y="24">Average session</text>
+          <text class="dim" x="290" y="52">Council Bluffs</text>
+          <rect class="barG" x="290" y="58" width="3" height="14"/>
+          <text x="299" y="70">2 s</text>
+          <text class="dim" x="290" y="100">everyone else</text>
+          <rect class="barA" x="290" y="106" width="190" height="14" rx="3"/>
+          <text x="486" y="118">148 s</text>
+
+          <text class="t" x="560" y="24">Pages per visitor</text>
+          <text class="dim" x="560" y="52">Council Bluffs</text>
+          <rect class="barG" x="560" y="58" width="85" height="14" rx="3"/>
+          <text x="651" y="70">1.0</text>
+          <text class="dim" x="560" y="100">everyone else</text>
+          <rect class="barA" x="560" y="106" width="180" height="14" rx="3"/>
+          <text x="746" y="118">2.1</text>
+
+          <text class="dim" x="20" y="154">All time, public host only. Council Bluffs: 111 visitors. Everyone else: 841.</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>Programs on rented cloud machines, not readers. City rankings need that reading.</p>
+
+        <h2><span class="sn">3</span>The loader</h2>
+
+        <p>From here on, the technical details. A static host keeps no log of who asked for a page, so the visitor's browser has to report the visit.</p>
+
+        <p>
+          I had pasted Google's snippet into five pages and forgotten all fourteen blog posts. Now every page carries
+          one line, and one file decides what gets sent:
+        </p>
+
+<pre><code>&lt;script src="/assets/analytics.js"&gt;&lt;/script&gt;</code></pre>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 250" role="img" aria-label="What the loader does on each page load. If the page is not served from the public host, it sends nothing. If the browser has opted out, it sends nothing. Otherwise it loads Google's tag, which sends a page_view, and it sends an outbound_click for each click on a link that leaves the site.">
+          <rect class="box" x="20" y="36" width="130" height="60" rx="8"/>
+          <text class="t" x="85" y="62" text-anchor="middle">Page loads</text>
+          <text class="mono" x="85" y="82" text-anchor="middle">analytics.js</text>
+          <path class="edge" d="M150 66 H196"/>
+
+          <rect class="box" x="200" y="36" width="190" height="60" rx="8"/>
+          <text class="t" x="295" y="62" text-anchor="middle">Served from the</text>
+          <text class="t" x="295" y="80" text-anchor="middle">public host?</text>
+          <path class="edge" d="M390 66 H436"/>
+          <text class="dim" x="413" y="58" text-anchor="middle">yes</text>
+          <path class="edge" d="M295 96 V160"/>
+          <text class="dim" x="305" y="132">no</text>
+
+          <rect class="box" x="440" y="36" width="160" height="60" rx="8"/>
+          <text class="t" x="520" y="62" text-anchor="middle">Browser</text>
+          <text class="t" x="520" y="80" text-anchor="middle">opted out?</text>
+          <path class="edgeA" d="M600 66 H626"/>
+          <text class="dim" x="613" y="58" text-anchor="middle">no</text>
+          <path class="edge" d="M520 96 V160"/>
+          <text class="dim" x="530" y="132">yes</text>
+
+          <rect class="accent" x="630" y="36" width="150" height="60" rx="8"/>
+          <text class="t" x="705" y="62" text-anchor="middle">Load Google's tag</text>
+          <text class="mono" x="705" y="82" text-anchor="middle">page_view</text>
+          <path class="edgeA" d="M705 96 V160"/>
+
+          <rect class="ghost" x="200" y="164" width="190" height="60" rx="8"/>
+          <text class="t" x="295" y="190" text-anchor="middle">Send nothing</text>
+          <text class="dim" x="295" y="209" text-anchor="middle">a local preview</text>
+
+          <rect class="ghost" x="440" y="164" width="160" height="60" rx="8"/>
+          <text class="t" x="520" y="190" text-anchor="middle">Send nothing</text>
+          <text class="dim" x="520" y="209" text-anchor="middle">my own browser</text>
+
+          <rect class="accent" x="630" y="164" width="150" height="60" rx="8"/>
+          <text class="t" x="705" y="190" text-anchor="middle">Each outbound click</text>
+          <text class="mono" x="705" y="210" text-anchor="middle">outbound_click</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>The loader on every page load. Green is the only path that reaches Google.</p>
+
+        <details class="fold">
+          <summary>The loader's code</summary>
+          <div class="fold__body">
+<pre><code>(function () {
+  var MEASUREMENT_ID = 'G-XXXXXXXXXX';
+  var PUBLIC_HOST = 'jianzhou0420.github.io';
+  var FLAG = 'notrack';
+
+  // /?notrack=1 sets the opt-out flag in this browser, /?notrack=0 removes it.
+  var request = new URLSearchParams(location.search).get(FLAG);
+  var optedOut = request === '1';
+  try {
+    if (request === '1') localStorage.setItem(FLAG, '1');
+    if (request === '0') localStorage.removeItem(FLAG);
+    optedOut = localStorage.getItem(FLAG) === '1';
+  } catch (e) { /* storage unavailable: only this URL's request applies */ }
+
+  if (location.hostname !== PUBLIC_HOST || optedOut) return;
+
+  var tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
+  document.head.appendChild(tag);
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', MEASUREMENT_ID);
+
+  function reportOutboundClick(event) {
+    if (event.type === 'auxclick' &amp;&amp; event.button !== 1) return;
+    var link = event.target.closest &amp;&amp; event.target.closest('a[href]');
+    if (!link) return;
+    var url;
+    try { url = new URL(link.href, location.href); } catch (e) { return; }
+    if (!/^https?:$/.test(url.protocol) || url.hostname === location.hostname) return;
+    window.gtag('event', 'outbound_click', {
+      link_url: url.href,
+      link_domain: url.hostname,
+      link_text: (link.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100),
+      outbound: true
+    });
+  }
+  document.addEventListener('click', reportOutboundClick, true);
+  document.addEventListener('auxclick', reportOutboundClick, true);
+})();</code></pre>
+          </div>
+        </details>
+
+        <h2><span class="sn">4</span>My own visits</h2>
+
+        <p>
+          GA4 counts the owner like anyone else. Opening <code>/?notrack=1</code> once stores a flag in that browser;
+          from then on the loader skips Google's script on every page. <code>/?notrack=0</code> removes it.
+        </p>
+        <ul>
+          <li>Once per browser, per device. It works on a phone and does not depend on the network, unlike an IP filter.</li>
+          <li>Clearing the site's data removes the flag. Visits already recorded stay recorded.</li>
+        </ul>
+
+        <h2><span class="sn">5</span>Outbound clicks</h2>
+
+        <p>What a project page is for mostly happens off the page: the paper, the code. Each click on a link that leaves the site sends one event.</p>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 230" role="img" aria-label="One outbound click. On the page /mip/ the visitor clicks the button Code jianzhou0420/MIP. The outbound_click event carries link_text, the text on the button; link_url, the address of the GitHub repository; link_domain, github.com; and page_location, the page it was clicked on, which GA adds.">
+          <rect class="box" x="20" y="30" width="290" height="170" rx="8"/>
+          <text class="mono" x="36" y="54">jianzhou0420.github.io/mip/</text>
+          <line class="axis" x1="20" y1="66" x2="310" y2="66"/>
+          <rect class="ghost" x="40" y="84" width="170" height="10" rx="5"/>
+          <rect class="ghost" x="40" y="104" width="230" height="10" rx="5"/>
+          <rect class="accent" x="40" y="136" width="216" height="40" rx="20"/>
+          <text class="t" x="148" y="161" text-anchor="middle">Code  jianzhou0420/MIP</text>
+          <path class="edgeA" d="M256 156 H400"/>
+          <text class="dim" x="330" y="146" text-anchor="middle">click</text>
+
+          <text class="mono" x="404" y="34" style="font-size:13px;fill:#1b1d21;font-weight:500">outbound_click</text>
+          <rect class="box" x="404" y="46" width="376" height="32" rx="6"/>
+          <text class="mono" x="418" y="67">link_text</text>
+          <text x="540" y="67">Code jianzhou0420/MIP</text>
+          <rect class="box" x="404" y="86" width="376" height="32" rx="6"/>
+          <text class="mono" x="418" y="107">link_url</text>
+          <text x="540" y="107">github.com/jianzhou0420/MIP</text>
+          <rect class="box" x="404" y="126" width="376" height="32" rx="6"/>
+          <text class="mono" x="418" y="147">link_domain</text>
+          <text x="540" y="147">github.com</text>
+          <rect class="box" x="404" y="166" width="376" height="32" rx="6"/>
+          <text class="mono" x="418" y="187">page_location</text>
+          <text x="540" y="187">/mip/<tspan class="dim" dx="10">added by GA</tspan></text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>One click, four facts: the button, where it leads, and the page it sits on.</p>
+
+        <p>
+          GA4 already has dimensions for these parameter names, so no custom dimension is needed. Check GA's
+          <strong>Enhanced measurement</strong> first: it is on by default and had been recording outbound clicks here
+          all along, as an event named <code>click</code>, without the button text.
+        </p>
+
+        <p><strong>One click, two events.</strong> The custom <code>outbound_click</code> and GA's own <code>click</code> both fire. The stats page reads the built-in event before a cutover date, for the history, and the custom one after it, for the button text.</p>
+
+        <h2><span class="sn">6</span>The stats page</h2>
+
+        <p>A small server reads the numbers through the GA4 Data API and one page draws them.</p>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 300" role="img" aria-label="Data flow. Top row, public: the visitor's browser loads analytics.js and sends page_view and outbound_click events to Google Analytics 4. Bottom row, private: a stats server on our own machine reads Google Analytics through the Data API as a read-only service account, and serves a dashboard page.">
+          <text class="dim" x="20" y="24">public</text>
+          <rect class="box" x="20" y="38" width="250" height="84" rx="8"/>
+          <text class="t" x="36" y="64">Visitor's browser</text>
+          <text class="dim" x="36" y="86">loads /assets/analytics.js</text>
+          <text class="dim" x="36" y="104">unless local preview or opted out</text>
+          <rect class="box" x="530" y="38" width="250" height="84" rx="8"/>
+          <text class="t" x="546" y="64">Google Analytics 4</text>
+          <text class="dim" x="546" y="86">stores every event,</text>
+          <text class="dim" x="546" y="104">adds country and city</text>
+          <path class="edge" d="M270 80 H526"/>
+          <text class="mono" x="400" y="70" text-anchor="middle">page_view</text>
+          <text class="mono" x="400" y="98" text-anchor="middle">outbound_click</text>
+
+          <line class="split" x1="20" y1="150" x2="780" y2="150"/>
+          <text class="dim" x="20" y="174">private, on our own machine</text>
+
+          <rect class="accent" x="530" y="188" width="250" height="84" rx="8"/>
+          <text class="t" x="546" y="214">Stats server</text>
+          <text class="dim" x="546" y="236">read-only service account,</text>
+          <text class="dim" x="546" y="254">answers cached for 10 minutes</text>
+          <path class="edgeA" d="M655 122 V184"/>
+          <text class="mono" x="667" y="141">Data API</text>
+
+          <rect class="box" x="20" y="188" width="250" height="84" rx="8"/>
+          <text class="t" x="36" y="214">Our page</text>
+          <text class="dim" x="36" y="236">seven blocks, plain HTML and SVG,</text>
+          <text class="dim" x="36" y="254">behind a login on the local network</text>
+          <path class="edgeA" d="M530 230 H274"/>
+          <text class="mono" x="400" y="220" text-anchor="middle">JSON</text>
+        </svg></div>
+        <p class="cap"><span class="m-only">(Swipe the figure sideways.) </span>Arrows follow the data. Grey: what visitors' browsers send. Green: what we read back.</p>
+
+        <p>Read access takes three steps:</p>
+        <ol>
+          <li>Enable the <em>Google Analytics Data API</em> in a Google Cloud project.</li>
+          <li>Create a service account and a JSON key. Keep the key out of every repository.</li>
+          <li>In GA, Admin → Property access management: add the service account's address as <em>Viewer</em>.</li>
+        </ol>
+
+        <details class="fold">
+          <summary>A query, and the report behind each block</summary>
+          <div class="fold__body">
+<pre><code>import requests
+from google.auth.transport.requests import Request
+from google.oauth2 import service_account
+
+creds = service_account.Credentials.from_service_account_file(
+    KEY_FILE, scopes=["https://www.googleapis.com/auth/analytics.readonly"])
+creds.refresh(Request())
+
+body = {
+    "dateRanges": [{"startDate": "29daysAgo", "endDate": "today"}],
+    "dimensions": [{"name": "country"}],
+    "metrics": [{"name": "activeUsers"}],
+    "orderBys": [{"metric": {"metricName": "activeUsers"}, "desc": True}],
+    # count only hits on the public host (section 2)
+    "dimensionFilter": {"filter": {"fieldName": "hostName",
+                                   "stringFilter": {"value": "jianzhou0420.github.io"}}},
+}
+rows = requests.post(
+    f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY_ID}:runReport",
+    headers={"Authorization": f"Bearer {creds.token}"}, json=body, timeout=30,
+).json()["rows"]</code></pre>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Block</th><th>Dimensions</th><th>Metrics</th></tr></thead>
+              <tbody>
+                <tr><td>Realtime</td><td><code>minutesAgo</code>, <code>country</code>, <code>unifiedScreenName</code>, via <code>runRealtimeReport</code></td><td><code>activeUsers</code>, <code>screenPageViews</code></td></tr>
+                <tr><td>Visitors over time</td><td><code>date</code> or <code>yearMonth</code></td><td><code>activeUsers</code>, <code>screenPageViews</code></td></tr>
+                <tr><td>Regions</td><td><code>country</code>, <code>countryId</code>, <code>city</code></td><td><code>activeUsers</code></td></tr>
+                <tr><td>Pages</td><td><code>pagePath</code></td><td><code>screenPageViews</code>, <code>activeUsers</code></td></tr>
+                <tr><td>Sources</td><td><code>sessionSource</code>, <code>sessionMedium</code></td><td><code>sessions</code></td></tr>
+                <tr><td>Outbound clicks</td><td><code>pagePath</code>, <code>linkUrl</code>, <code>linkText</code>, filtered on <code>eventName</code></td><td><code>eventCount</code></td></tr>
+                <tr><td>Devices</td><td><code>deviceCategory</code></td><td><code>activeUsers</code></td></tr>
+              </tbody>
+            </table></div>
+            <p>The map uses Natural Earth's 110m country shapes (public domain) in the Equal Earth projection; places too small for a shape, such as Singapore, are dots.</p>
+          </div>
+        </details>
+
+        <h2><span class="sn">7</span>The code</h2>
+
+        <p>
+          The stats page and the loader are yours to copy:
+          <a href="/blog/static-site-analytics/sitestats.zip"><strong>sitestats.zip</strong></a>, or browse the same
+          files <a href="https://github.com/jianzhou0420/jianzhou0420.github.io/tree/master/blog/static-site-analytics/sitestats">on GitHub</a>.
+        </p>
+        <ul>
+          <li><code>loader/analytics.js</code>: the loader from section 3, for your site.</li>
+          <li><code>server.py</code>, <code>reports.py</code>, <code>ga.py</code>: about 400 lines of Python that read the GA4 Data API.</li>
+          <li><code>static/</code>: the page, plain HTML, CSS and SVG.</li>
+          <li><code>README.md</code>: the setup, and <code>config.py</code>: the five values to fill in.</li>
+        </ul>
+
+<pre><code>pip install google-auth requests
+python server.py        # then open http://127.0.0.1:8137/</code></pre>
+
+        <p>It listens on your own machine only and has no login, so keep it there.</p>
+
+      </div>
+    </article>
+
+    <footer class="footer">&copy; Jian Zhou</footer>
+  </main>
+  <script src="/_edit/inline-edit.js" defer></script>
+</body>
+</html>
