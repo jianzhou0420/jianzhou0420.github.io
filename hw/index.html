@@ -20,11 +20,27 @@
 <div class="key"><span>黑字：传统 VLN 的一条指令</span><span><span class="add">红字</span>：放进 Humanoid World 后加的部分</span><span><span class="q" title="还不知道，要问">?</span> 还不知道，要问</span></div>
 
 <h2 id="view">观点</h2>
-<ul>
+<div class="views">
+<div><h3>Task set 1：VLN 加上动手</h3><ul>
 <li>传统 VLN 这些已经基本 OK。只做 VLN 的话，直接在现有的 VLN benchmark 上做就可以。</li>
 <li>Humanoid World 的好处有两个大点。一是有真实机器人的碰撞：以前 VLN 能成功，有时候是因为在墙上滑行。二是能操作 scene 里的具体物品，很多东西能打开。</li>
 <li>所以这里的 VLN 应该变成 mobile manipulation，或者叫 whole-body control 的 manipulation，名字还没定。</li>
-</ul>
+</ul><h4>做法</h4><ul>
+<li>VLN 和 ObjectNav 各加一段 fetch：把东西拿过来，交到人手上。</li>
+<li>EQA 不加，纯 EQA。</li>
+</ul></div>
+<div><h3>Task set 2：持续运行</h3><ul>
+<li>现在没有人做 humanoid 的持续运行。31 个 benchmark 里，6 个 humanoid 的都是一个短 task（10–175 s），做完就 reset；不 reset 的 13 个里没有 humanoid。</li>
+<li>有真实的身体，不 reset 才有意义。瓶子会倒，门会半开，上一个 task 留下的现场就是下一个 task 的起点。</li>
+<li>屋里的东西会被人动：过了一夜，东西被拿到别处。做这件事的 10 个 benchmark 里没有 humanoid。</li>
+<li>持续运行的 benchmark 做的场景很窄，21 个场景里 13 个没碰。清洁、洗衣、倒垃圾、布置、包裹都在里面，Humanoid World 已经有这些 task。</li>
+</ul><h4>做法</h4><ul>
+<li>把已有的 task 串起来，不新造 task。同一个 home scene 里连着发 5–10 条指令，中间不 reset；前一个 task 放下的东西，是后一个 task 要拿的。</li>
+<li>再往上一级：两个 session 之间把一部分东西挪走，robot 要先发现，再去找。</li>
+<li>不做纯记忆问答，也不做连续几天的时间线，这两样不需要身体。</li>
+<li>评测加 session 级的三样：做完几个，上一个 task 的现场有没有妨碍下一个，摔倒和碰撞的次数。</li>
+</ul></div>
+</div>
 
 <h2 id="sets">两个 task set</h2>
 <div class="sets">

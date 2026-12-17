@@ -44,6 +44,15 @@ p,ul{max-width:42em}
 
 /* two entries on the front page */
 .sets{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px;align-items:start}
+.views>div{border:1px solid var(--line);border-radius:10px;background:#fff;padding:20px 24px 16px}
+.views h3{margin:0 0 10px;font-size:1.12rem}
+.views h4{margin:16px 0 6px;font-size:.95rem;color:var(--soft);font-weight:700}
+.views ul{margin:0;padding-left:1.15em;max-width:none;font-size:.97rem;line-height:1.65}
+.views li{margin:0 0 7px}
+ul.gaps{max-width:52em}
+ul.gaps li{margin:0 0 12px}
+ul.gaps code{font-size:.86em}
 .sets a.set{display:block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;transition:border-color .15s}
 .sets a.set:hover{border-color:var(--ink)}
 .sets .pic{aspect-ratio:2.3/1;background:var(--wash);display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -125,17 +134,19 @@ table.mx td.axis{padding:0 0 8px}
 .cls4.five{grid-template-columns:repeat(5,1fr)}
 table.bx{border-collapse:separate;border-spacing:1px;font-size:.84rem;margin:0}
 table.bx th,table.bx td{padding:0;border:0}
-table.bx td.gap{width:8px;min-width:8px}
-table.bx th.sc.ch{width:42px;min-width:42px}
+table.bx td.gap{width:7px;min-width:7px}
+table.bx th.sc.ch{width:40px;min-width:40px}
 table.bx tr.blk th{font-weight:700;text-align:center;padding:0 0 3px;white-space:nowrap;line-height:1.15;vertical-align:bottom}
 table.bx tr.blk th[colspan]{border-bottom:2px solid var(--ink)}
 table.bx tr.blk th.off,table.bx th.sc.off{color:var(--soft);border-color:var(--line)}
-table.bx th.sc{width:27px;min-width:27px;font-weight:400;font-size:.86em;line-height:1.2;text-align:center;vertical-align:bottom;padding:5px 0 6px;color:var(--ink)}
+table.bx th.sc{width:26px;min-width:26px;font-weight:400;font-size:.86em;line-height:1.2;text-align:center;vertical-align:bottom;padding:5px 0 6px;color:var(--ink)}
 table.bx th.l{text-align:left;vertical-align:bottom;padding:5px 10px 6px 6px;font-weight:700;white-space:nowrap}
 table.bx tr.tier th{text-align:left;padding:13px 0 4px 6px;white-space:nowrap}
 table.bx tr.tier b{font-size:1.08em}
 table.bx tr.tier span{color:var(--soft);font-weight:400;margin-left:10px}
-table.bx th.bn{text-align:left;font-weight:500;padding:0 8px 0 6px;white-space:nowrap;height:25px}
+table.bx td.ym,table.bx th.ym{padding:0 4px 0 6px;color:var(--soft);font-variant-numeric:tabular-nums;font-size:.9em;white-space:nowrap}
+table.bx th.ym{font-size:1em;color:var(--ink);padding-bottom:6px}
+table.bx th.bn{text-align:left;font-weight:500;padding:0 8px 0 4px;white-space:nowrap;height:25px}
 table.bx th.bn a{color:inherit;text-decoration:none}
 table.bx th.bn a:hover{text-decoration:underline}
 table.bx th.bn.hum a{color:var(--hw);font-weight:700}
@@ -145,7 +156,7 @@ table.bx td.c.h{background:#8fb8d9}
 table.bx td.c.m{background:var(--classic);color:#fff}
 table.bx td.c.o{background:#f1f3f6 radial-gradient(circle,#b3640a 0 5px,transparent 5.6px)}
 table.bx tbody tr:not(.tier):hover th.bn,table.bx tbody tr:not(.tier):hover td.ln{background:var(--wash)}
-table.bx td.vax{width:44px;min-width:44px;vertical-align:top;position:relative}
+table.bx td.vax{width:40px;min-width:40px;vertical-align:top;position:relative}
 table.bx td.vax div{position:absolute;inset:14px 0 0 0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.86em;font-weight:700;white-space:nowrap}
 table.bx td.vax i{flex:1;width:2px;background:linear-gradient(180deg,rgba(20,24,29,.25),var(--ink));position:relative}
 table.bx td.vax i::after{content:"";position:absolute;bottom:-2px;left:-4px;border-top:9px solid var(--ink);border-left:5px solid transparent;border-right:5px solid transparent}
@@ -171,6 +182,7 @@ footer{max-width:var(--measure);margin:0 auto;padding:24px 28px 56px;color:var(-
   body{font-size:16px}
   .cols,.sets{grid-template-columns:1fr}
   .cls4,.cls4.five{grid-template-columns:1fr 1fr}
+  .views{grid-template-columns:1fr}
   table.cmp{table-layout:auto}
   h1{margin-top:44px} h2{margin-top:60px}
 }
