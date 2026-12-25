@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-25",
- "source": "ARR paper (works/MIP/paper ccb87d4: Tables 2–5) — 2026-10-15 aligned cell by cell; paper main.tex (Table 1/2, effort, interface, hybrid, App. B) + results-data.md §1/§1b/§1c/§12 · 2026-10-04: run-dir summary.json for the RxR-CE, HM3D-ObjNav and new-stack R2R-CE rows · 2026-10-07: R2R-CE fable-5.1 / opus-5.5 rows = three clean-adapter replications each (std_mip_r2r_*_clean) · 2026-10-07: R2R-CE gpt-6-astra / gpt-6.1-sol / gpt-5.6 (Codex CLI 0.160.0) = three replications each (std_mip_r2r_codex_*) · 2026-10-07: R2R-CE opus-5.5 effort-high row = three clean-adapter runs (std_mip_r2r_cc_opus-5.5_high_bare_es_clean, _rep2, _rep3), run-dir summary.json · 2026-10-09: HM-EQA mip100 rows = 14 single boards (7 Claude on the cc seat, 7 OpenAI on the codex seat; std_mip_hmeqa_{cc,codex}_*_default_bare_es), run-dir summary.json; the tab's split is mip100 from this date, the fable-5 500-question paper row kept as reference · 2026-10-09: RxR-CE tab re-based on the mip100 split (MIP-N draw v2) — 9 single boards from jian-aiml2 (std_mip_rxr_{cc,codex}_*_default_bare_es_mipv2, run-dir summary.json; the five remaining Claude rows follow as they finish); the 14 rand100 rows moved unchanged to the last tab rxrce-rand100 · 2026-10-09 12:48: HM-EQA Claude rows opus-5.5 / sonnet-5 / opus-5 / opus-4.8 replaced by their 200-turn boards (std_mip_hmeqa_cc_*_bare_es_t200); the 150-turn results stay in the notes · 2026-10-09 12:56: the four 150-turn Claude HM-EQA rows re-added next to their 200-turn rows, Turns column added to the HM-EQA tab (user: 都放到一个 tab 里面，标注 150 和 200) · 2026-10-09 14:3x: every ranked row carries `interface` (minimal / waypoint / hybrid); the Effort column is retired (all board rows are vendor-default effort; pinned-effort rows stay in the file but are not shown) · 2026-10-09 14:5x: the 2026-10-08 new-stack waypoint / hybrid / SLAM / hybrid+SLAM R2R-CE boards added to the R2R-CE tab as rows with their own interface (user: 全部上 run-to-room 的榜); tab reframed as all interfaces · 2026-10-09 15:58: HM3D-ObjectNav v2 mip100 — the seven Codex rows added (user: 先把能上 leaderboard 的上了); tab text updated to the drawn split and 200 turns · 2026-12-24: opus-5.6 Minimal rows on all six tabs (run-dir summary.json); R2R-CE = three replications · 2026-12-25: gpt-6.2-astra and gpt-6.1-terra Minimal rows on R2R-CE (three replications) and HM3D-ObjectNav v2 (single run), run-dir summary.json; gpt-6.2-sol and sonnet-5.5 R2R-CE = three replications",
+ "source": "ARR paper (works/MIP/paper ccb87d4: Tables 2–5) — 2026-10-15 aligned cell by cell; paper main.tex (Table 1/2, effort, interface, hybrid, App. B) + results-data.md §1/§1b/§1c/§12 · 2026-10-04: run-dir summary.json for the RxR-CE, HM3D-ObjNav and new-stack R2R-CE rows · 2026-10-07: R2R-CE fable-5.1 / opus-5.5 rows = three clean-adapter replications each (std_mip_r2r_*_clean) · 2026-10-07: R2R-CE gpt-6-astra / gpt-6.1-sol / gpt-5.6 (Codex CLI 0.160.0) = three replications each (std_mip_r2r_codex_*) · 2026-10-07: R2R-CE opus-5.5 effort-high row = three clean-adapter runs (std_mip_r2r_cc_opus-5.5_high_bare_es_clean, _rep2, _rep3), run-dir summary.json · 2026-10-09: HM-EQA mip100 rows = 14 single boards (7 Claude on the cc seat, 7 OpenAI on the codex seat; std_mip_hmeqa_{cc,codex}_*_default_bare_es), run-dir summary.json; the tab's split is mip100 from this date, the fable-5 500-question paper row kept as reference · 2026-10-09: RxR-CE tab re-based on the mip100 split (MIP-N draw v2) — 9 single boards from jian-aiml2 (std_mip_rxr_{cc,codex}_*_default_bare_es_mipv2, run-dir summary.json; the five remaining Claude rows follow as they finish); the 14 rand100 rows moved unchanged to the last tab rxrce-rand100 · 2026-10-09 12:48: HM-EQA Claude rows opus-5.5 / sonnet-5 / opus-5 / opus-4.8 replaced by their 200-turn boards (std_mip_hmeqa_cc_*_bare_es_t200); the 150-turn results stay in the notes · 2026-10-09 12:56: the four 150-turn Claude HM-EQA rows re-added next to their 200-turn rows, Turns column added to the HM-EQA tab (user: 都放到一个 tab 里面，标注 150 和 200) · 2026-10-09 14:3x: every ranked row carries `interface` (minimal / waypoint / hybrid); the Effort column is retired (all board rows are vendor-default effort; pinned-effort rows stay in the file but are not shown) · 2026-10-09 14:5x: the 2026-10-08 new-stack waypoint / hybrid / SLAM / hybrid+SLAM R2R-CE boards added to the R2R-CE tab as rows with their own interface (user: 全部上 run-to-room 的榜); tab reframed as all interfaces · 2026-10-09 15:58: HM3D-ObjectNav v2 mip100 — the seven Codex rows added (user: 先把能上 leaderboard 的上了); tab text updated to the drawn split and 200 turns · 2026-12-24: opus-5.6 Minimal rows on all six tabs (run-dir summary.json); R2R-CE = three replications · 2026-12-25: gpt-6.2-astra and gpt-6.1-terra Minimal rows on R2R-CE (three replications) and HM3D-ObjectNav v2 (single run), run-dir summary.json; gpt-6.2-sol and sonnet-5.5 R2R-CE = three replications · 2026-12-25: sonnet-5.6 Minimal row on R2R-CE (three replications), run-dir summary.json",
  "tabs": [
   {
    "id": "r2rce",
@@ -1778,6 +1778,35 @@
      "calls": 22,
      "show_default": true,
      "note": "Mean ± s.d. over 3 replications (79 / 78 / 80; cells std_mip_r2r_codex_gpt-6.1-terra_default_minimal, _rep2, _rep3). R2R-CE val-unseen rand100, cell std_mip_r2r_minimal: four actions, 200 turns, 500 steps, 2400 s, 512-px RGB. New simulator stack (EmbodiedScore-envs 8dfb7ba, habitat-sim 0.3.3), MipRunner 8068b15 plus the model row. Codex CLI 0.177.3 pinned by path, private CODEX_HOME per episode, ChatGPT login, Codex's own developer prompt stack ahead of the briefing (same code and CLI as the 2026-12-12 rows). Effort: nothing sent, Codex applied the catalog default (low). One real-model probe episode before the board. Episodes that ended without STOP (index): rep1: none; rep2: none; rep3: none. 300 episodes scored, 0 errors; $4.81 / $5.26 / $4.95 per board at list prices."
+    },
+    {
+     "model": "sonnet-5.6",
+     "model_org": "Anthropic",
+     "harness": "Claude Agent SDK",
+     "harness_org": "Anthropic",
+     "effort": "default",
+     "effort_vendor": "medium",
+     "reps": 3,
+     "sr": 83.3,
+     "sr_sd": 0.6,
+     "spl": 69.03,
+     "spl_sd": 0.05,
+     "ne": 2.8,
+     "ne_sd": 0.24,
+     "osr": 88.0,
+     "osr_sd": 1.7,
+     "ndtw": 70.3,
+     "ndtw_sd": 1.1,
+     "steps": 111,
+     "cost": 0.068,
+     "date": "2026-12-25",
+     "cell": "std_mip_r2r_cc_sonnet-5.6_default_minimal",
+     "verified": true,
+     "interface": "minimal",
+     "tmed": 37,
+     "calls": 23,
+     "show_default": true,
+     "note": "Mean ± s.d. over three replications (84 / 83 / 83; cells std_mip_r2r_cc_sonnet-5.6_default_minimal, _rep2, _rep3). R2R-CE val-unseen rand100, cell std_mip_r2r_minimal: four actions, 200 turns, 500 steps, 2400 s, 512-px RGB. Episodes that ended without STOP (index): rep1: none; rep2: none; rep3: none. New simulator stack (EmbodiedScore-envs v1.0.1-eapt-beta.19, habitat-sim 0.3.3), MipRunner v1.0.5-eapt-beta.67 plus the model row (the opus-5.6 row's code). Claude Sonnet 5.6 (claude-sonnet-5-6) on Claude Code CLI 2.1.358 pinned by path, its own prompt injections switched off in the adapter, subscription auth. Effort: nothing set by the runner; the CLI sends its default for this model, medium (read off a captured request). One real-model probe episode before the board. 300 episodes scored, 0 errors; $9.21 / $8.68 / $8.87 per board at list prices."
     }
    ],
    "setup": {
